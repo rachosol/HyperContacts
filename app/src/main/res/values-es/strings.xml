@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HyperContacts</string>
+
+    <!-- Navigation -->
+    <string name="nav_recents">Recientes</string>
+    <string name="nav_contacts">Contactos</string>
+    <string name="nav_recordings">Grabaciones</string>
+    <string name="nav_privacy">Privacidad</string>
+
+    <!-- Common Actions & Labels -->
+    <string name="action_answer">Contestar</string>
+    <string name="action_reject">Rechazar</string>
+    <string name="action_voicemail">Buzón</string>
+    <string name="action_call">Llamar</string>
+    <string name="action_message">Mensaje</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_back">Volver</string>
+    <string name="action_edit">Editar</string>
+    <string name="action_analyze">Analizar</string>
+    <string name="action_disable">Desactivar</string>
+    <string name="action_block">Bloquear</string>
+    <string name="action_unblock">Desbloquear</string>
+    <string name="cd_dialpad">Teclado numérico</string>
+    <string name="cd_clear_search">Limpiar búsqueda</string>
+
+    <!-- Notification Channel & Service -->
+    <string name="channel_screening_name">Filtro de llamadas HyperShield</string>
+    <string name="channel_screening_desc">Muestra información en vivo antes de que suene una llamada entrante.</string>
+    <string name="notif_screening_title">Filtro HyperShield: %1$s</string>
+    <string name="notif_screening_body">Evaluando número entrante con filtro inteligente y bloqueo de spam…</string>
+    <string name="hidden_number_label">Número oculto</string>
+    <string name="unknown_label">Desconocido</string>
+
+    <!-- Recents & Call Log -->
+    <string name="recents_title">Teléfono</string>
+    <string name="recents_shield_active">HyperShield activo • Filtro inteligente y bloqueo de spam</string>
+    <string name="recents_shield_paused">HyperShield inactivo • Filtro desactivado</string>
+    <string name="recents_clear_logs">Limpiar historial</string>
+    <string name="recents_open_dialpad">Abrir teclado numérico</string>
+    <string name="recents_banner_title">Filtro Inteligente de Spam</string>
+    <string name="recents_banner_desc">Antes de que suene tu teléfono, HyperContacts analiza el número entrante con IA y reglas inteligentes para bloquear spam automáticamente.</string>
+    <string name="recents_banner_cta">Atender / Probar filtro ahora</string>
+    <string name="recents_empty_title">Sin actividad reciente</string>
+    <string name="recents_empty_desc">Usa el teclado para llamar. Aquí aparecerán tus llamadas entrantes, filtradas y bloqueadas.</string>
+    <string name="filter_all">Todas</string>
+    <string name="filter_screened">Filtradas</string>
+    <string name="filter_blocked">Bloqueadas</string>
+    <string name="filter_missed">Perdidas</string>
+    <string name="dir_incoming">Entrante</string>
+    <string name="dir_outgoing">Saliente</string>
+    <string name="dir_missed">Perdida</string>
+    <string name="dir_screened_answered">Filtrada y contestada</string>
+    <string name="dir_screened_voicemail">Enviada al buzón</string>
+    <string name="dir_blocked">Bloqueada</string>
+    <string name="cd_has_recording">Tiene grabación</string>
+    <string name="cd_call_number">Llamar a %1$s</string>
+    <string name="cd_delete_log">Eliminar registro</string>
+
+    <!-- Pre-Ring Test Dialog -->
+    <string name="pre_ring_dialog_title">Filtro Inteligente HyperShield</string>
+    <string name="pre_ring_dialog_desc">Introduce un número entrante para evaluar las reglas inteligentes y la clasificación de spam de HyperShield.</string>
+    <string name="pre_ring_dialog_number_label">Número entrante</string>
+    <string name="pre_ring_dialog_stir_label">Estado de red STIR/SHAKEN:</string>
+    <string name="stir_chip_verified">Verificado</string>
+    <string name="stir_chip_unknown">Desconocido</string>
+    <string name="stir_chip_spoofing">Spoofing</string>
+    <string name="pre_ring_dialog_start">Iniciar filtro</string>
+
+    <!-- STIR Badges -->
+    <string name="stir_badge_passed">STIR Verificado</string>
+    <string name="stir_badge_failed">Posible Suplantación</string>
+    <string name="stir_badge_unverified">Sin verificar</string>
+
+    <!-- Dialpad -->
+    <string name="dialpad_placeholder">Introduce un número</string>
+    <string name="dialpad_backspace">Borrar dígito</string>
+    <string name="dialpad_test_filter">Probar Filtro</string>
+
+    <!-- Live Pre-Ring Screening Overlay -->
+    <string name="screening_badge_active">FILTRO PRE-TIMBRE ACTIVO • MIC SILENCIADO</string>
+    <string name="screening_default_prompt">Hola, si dejas tu nombre y el motivo de tu llamada, revisaré si esta persona está disponible.</string>
+    <string name="screening_cd_orb">Asistente de filtro de llamadas</string>
+    <string name="screening_system_asks">SISTEMA PREGUNTA AL LLAMANTE</string>
+    <string name="screening_stage_asking">HABLANDO CON EL LLAMANTE…</string>
+    <string name="screening_stage_listening">ESCUCHANDO RESPUESTA EN VIVO…</string>
+    <string name="screening_stage_ready">IDENTIDAD Y MOTIVO DETECTADOS</string>
+    <string name="screening_cd_mic">Escuchar voz del llamante</string>
+    <string name="screening_who_calls">Quién llama: %1$s</string>
+    <string name="screening_category">Categoría: %1$s</string>
+    <string name="screening_waiting_voice">Esperando que el llamante indique su nombre y motivo… Puedes hablar al micrófono o registrar la respuesta abajo.</string>
+    <string name="screening_waiting_voice_live">Escuchando audio entrante del llamante en tiempo real…</string>
+    <string name="screening_downlink_restricted">La transcripción directa del canal de llamada requiere permisos de sistema en este dispositivo; puedes Contestar o Colgar.</string>
+    <string name="screening_incoming_alert_tts">Llamada entrante en filtro pre-timbre.</string>
+    <string name="screening_speech_unavailable">Reconocimiento de voz no disponible en este dispositivo; puedes escribir o probar una respuesta abajo.</string>
+    <string name="screening_transcript_hint">Ej: Soy Laura de Paquetería, entrega urgente</string>
+    <string name="screening_reject_and_block">Rechazar y añadir a Bloqueos Inteligentes</string>
+
+    <!-- Incoming Call & Active Call Overlays -->
+    <string name="incoming_call_label">LLAMADA ENTRANTE</string>
+    <string name="incoming_call_screen_btn">Filtrar y preguntar</string>
+    <string name="active_call_label">LLAMADA EN CURSO</string>
+    <string name="active_call_verified_reason">Motivo verificado: %1$s</string>
+    <string name="active_call_recording">Grabando llamada • %1$s</string>
+    <string name="active_call_mute">Silenciar</string>
+    <string name="active_call_muted">Silenciado</string>
+    <string name="active_call_record">Grabar</string>
+    <string name="active_call_stop_rec">Detener grab.</string>
+    <string name="active_call_speaker">Altavoz</string>
+    <string name="active_call_hangup">Colgar</string>
+    <string name="recording_consent_prompt">Atención, esta llamada está siendo grabada por seguridad.</string>
+
+    <!-- Contacts Screen & Editor -->
+    <string name="contacts_title">Contactos</string>
+    <string name="contacts_count_subtitle">%1$d en agenda local</string>
+    <string name="contacts_sync">Sincronizar</string>
+    <string name="contacts_new">Nuevo contacto</string>
+    <string name="search_contacts_hint">Buscar nombre, número o empresa…</string>
+    <string name="contacts_favorites_vip">Favoritos y VIP</string>
+    <string name="contacts_empty_title">Tu agenda está vacía</string>
+    <string name="contacts_no_matches">Sin coincidencias</string>
+    <string name="contacts_empty_desc">Importa los contactos de tu dispositivo o crea un nuevo contacto con reglas VIP y grabación.</string>
+    <string name="contacts_no_matches_desc">Prueba con otro nombre, empresa o número.</string>
+    <string name="contacts_import_device">Importar del teléfono</string>
+    <string name="contacts_create_first">Crear contacto</string>
+    <string name="cd_contact_photo">Foto de %1$s</string>
+    <string name="cd_vip_contact">Contacto VIP</string>
+    <string name="cd_blocked">Bloqueado</string>
+    <string name="cd_auto_record">Grabación automática</string>
+    <string name="editor_new_title">Nuevo contacto</string>
+    <string name="editor_edit_title">Editar contacto</string>
+    <string name="editor_choose_photo">Elegir foto</string>
+    <string name="editor_full_name">Nombre completo *</string>
+    <string name="editor_primary_phone">Teléfono principal *</string>
+    <string name="editor_secondary_phone">Teléfono secundario</string>
+    <string name="editor_company">Empresa / Etiqueta</string>
+    <string name="editor_email">Correo electrónico</string>
+    <string name="editor_notes">Notas privadas</string>
+    <string name="editor_vip_bypass">VIP (Omitir Modo Silencio)</string>
+    <string name="editor_auto_record">Grabar llamadas automáticamente</string>
+
+    <!-- Contact Detail -->
+    <string name="detail_not_found">Contacto no encontrado</string>
+    <string name="detail_favorite">Favorito</string>
+    <string name="detail_info_title">Información de contacto</string>
+    <string name="detail_mobile_phone">Teléfono móvil</string>
+    <string name="detail_secondary_phone">Teléfono secundario</string>
+    <string name="detail_email">Correo</string>
+    <string name="detail_notes">Notas</string>
+    <string name="detail_privacy_title">Privacidad y Grabación</string>
+    <string name="detail_vip_title">Contacto VIP</string>
+    <string name="detail_vip_desc">Permite que suene incluso durante el Horario de Silencio</string>
+    <string name="detail_autorecord_title">Grabación automática</string>
+    <string name="detail_autorecord_desc">Inicia grabación en la bóveda al hablar con este contacto</string>
+    <string name="detail_block_title">Bloqueo inteligente directo</string>
+    <string name="detail_block_desc">Rechaza llamadas de este contacto sin hacer sonar el teléfono</string>
+    <string name="detail_recordings_count">Grabaciones asociadas (%1$d)</string>
+    <string name="detail_duration">Duración: %1$s</string>
+    <string name="detail_history_count">Historial reciente (%1$d)</string>
+    <string name="detail_delete_contact">Eliminar contacto</string>
+    <string name="cd_play">Reproducir</string>
+
+    <!-- Recordings Screen -->
+    <string name="vault_title">Bóveda de Grabaciones</string>
+    <string name="vault_protected">Bóveda protegida</string>
+    <string name="vault_pin_desc">Introduce tu PIN de privacidad para acceder a los audios guardados.</string>
+    <string name="vault_pin_label">PIN de bóveda</string>
+    <string name="vault_pin_error">PIN incorrecto</string>
+    <string name="vault_unlock">Desbloquear Bóveda</string>
+    <string name="vault_lock_cd">Bloquear bóveda</string>
+    <string name="recordings_title">Grabaciones</string>
+    <string name="recordings_local_count">Almacenamiento privado local (%1$d)</string>
+    <string name="recordings_active_title">Grabación en curso</string>
+    <string name="recordings_idle_title">Grabador de llamadas y notas</string>
+    <string name="recordings_elapsed">Duración: %1$s</string>
+    <string name="recordings_with_consent">Con aviso de consentimiento automático</string>
+    <string name="recordings_silent">Grabación privada silenciosa</string>
+    <string name="recordings_manual_label">Grabación manual</string>
+    <string name="recordings_save_btn">Guardar</string>
+    <string name="recordings_record_btn">Grabar</string>
+    <string name="recordings_empty_cd">Bóveda de grabaciones vacía</string>
+    <string name="recordings_empty_title">Sin grabaciones guardadas</string>
+    <string name="recordings_empty_desc">Las llamadas grabadas automáticamente o manualmente aparecerán aquí en el almacenamiento privado de la app.</string>
+    <string name="recordings_legal_badge">Con aviso legal</string>
+    <string name="recordings_play_pause_cd">Reproducir o pausar</string>
+    <string name="recordings_delete_cd">Eliminar grabación</string>
+
+    <!-- Privacy Screen -->
+    <string name="privacy_title">Privacidad y Bloqueo</string>
+    <string name="privacy_subtitle">Centro HyperShield para HyperOS 4.0</string>
+    <string name="privacy_banner_cd">Escudo de privacidad HyperShield</string>
+    <string name="privacy_role_active">Filtro del sistema activo</string>
+    <string name="privacy_role_ready">Filtro del sistema listo para activar</string>
+    <string name="privacy_role_active_desc">HyperContacts intercepta llamadas desconocidas antes de sonar mediante CallScreeningService y STIR/SHAKEN.</string>
+    <string name="privacy_role_ready_desc">Designa HyperContacts como app de Identificador de llamadas y spam para filtrar todas las llamadas entrantes del sistema.</string>
+    <string name="privacy_role_activate_btn">Activar como filtro del sistema</string>
+    <string name="privacy_dialer_active">App predeterminada para marcar activa</string>
+    <string name="privacy_dialer_activate_btn">Establecer como app para marcar</string>
+    <string name="privacy_test_prering_btn">Probar filtro pre-timbre</string>
+    <string name="channel_incoming_call_name">Llamadas entrantes</string>
+    <string name="channel_ongoing_call_name">Llamadas en curso</string>
+    <string name="channel_ongoing_call_desc">Notificación silenciosa para llamadas salientes y en curso</string>
+    <string name="notif_incoming_call_title">Llamada entrante</string>
+    <string name="notif_incoming_call_body">Abre HyperContacts para gestionar la llamada</string>
+    <string name="notif_call_outgoing_title">Llamada saliente</string>
+    <string name="notif_call_dialing_title">Llamando…</string>
+    <string name="notif_call_active_title">Llamada en curso</string>
+    <string name="notif_call_active_recording_title">Llamada en curso • Grabando</string>
+    <string name="notif_call_holding_title">Llamada en espera</string>
+    <string name="notif_call_holding_recording_title">Llamada en espera • Grabando</string>
+    <string name="notif_action_open_call">Abrir llamada</string>
+    <string name="notif_action_hangup">Colgar</string>
+    <string name="privacy_ios_section">Filtro Inteligente de Llamadas</string>
+    <string name="privacy_ask_before_ring">Filtro inteligente y bloqueo de spam</string>
+    <string name="privacy_ask_before_ring_desc">Evalúa números desconocidos y bloquea spam automáticamente antes de sonar</string>
+    <string name="privacy_unknown_only">Solo números no guardados</string>
+    <string name="privacy_unknown_only_desc">Tus contactos guardados sonarán directamente sin filtro</string>
+    <string name="privacy_greeting_label">Mensaje de voz que escucha quien llama</string>
+    <string name="privacy_save_greeting">Guardar saludo de voz</string>
+    <string name="privacy_smart_blocking_section">Bloqueos Inteligentes</string>
+    <string name="privacy_block_hidden">Bloquear números ocultos o privados</string>
+    <string name="privacy_block_hidden_desc">Rechaza automáticamente llamadas sin identificador</string>
+    <string name="privacy_block_stir">Protección Anti-Spoofing (STIR/SHAKEN)</string>
+    <string name="privacy_block_stir_desc">Bloquea números cuya verificación de operador ha fallado</string>
+    <string name="privacy_block_intl">Filtrar prefijos internacionales desconocidos</string>
+    <string name="privacy_block_intl_desc">Exige filtro previo a llamadas internacionales fuera de agenda</string>
+    <string name="privacy_quiet_hours_section">Horario de Silencio Inteligente</string>
+    <string name="privacy_quiet_hours_enable">Activar horario de descanso</string>
+    <string name="privacy_quiet_hours_desc">Bloquea llamadas desconocidas en silencio entre las %1$d:00 y las %2$d:00</string>
+    <string name="privacy_allow_vip_quiet">Permitir Favoritos y VIP</string>
+    <string name="privacy_allow_vip_quiet_desc">Los contactos destacados y VIP siguen sonando</string>
+    <string name="privacy_custom_rules_title">Reglas personalizadas (%1$d)</string>
+    <string name="privacy_new_rule_btn">Nueva regla</string>
+    <string name="privacy_preset_902_label">Tarificación especial 902/803</string>
+    <string name="privacy_preset_902_chip">+ Prefijo 902</string>
+    <string name="privacy_preset_spam_label">Palabras comerciales</string>
+    <string name="privacy_preset_spam_pattern">oferta, promoción, fibra, seguro, encuesta</string>
+    <string name="privacy_preset_spam_chip">+ Filtro Spam Voz</string>
+    <string name="privacy_rule_hits">%1$s • %2$s (%3$d bloqueos)</string>
+    <string name="privacy_delete_rule_cd">Eliminar regla</string>
+    <string name="privacy_recording_section">Privacidad de Grabación</string>
+    <string name="privacy_autorecord_mode_label">Modo de grabación automática:</string>
+    <string name="autorecord_off">Desactivado</string>
+    <string name="autorecord_unknown">Solo desconocidos</string>
+    <string name="autorecord_all">Todas las llamadas</string>
+    <string name="autorecord_selected">Solo contactos elegidos</string>
+    <string name="privacy_consent_toggle">Notificación / tono de grabación</string>
+    <string name="privacy_consent_toggle_desc">Emite un aviso o tono al iniciar la grabación de una llamada</string>
+    <string name="privacy_vault_pin_title">Bloqueo con PIN en Bóveda</string>
+    <string name="privacy_vault_pin_enabled">Protegida con PIN de seguridad</string>
+    <string name="privacy_vault_pin_disabled">Sin PIN configurado</string>
+    <string name="privacy_vault_pin_change">Cambiar / Quitar</string>
+    <string name="privacy_vault_pin_setup">Configurar</string>
+    <string name="privacy_vault_biometric_title">Desbloquear con huella</string>
+    <string name="privacy_vault_biometric_desc">Usa tu huella dactilar o biometría para abrir la Bóveda de Grabaciones</string>
+    <string name="privacy_vault_biometric_unavailable">Biometría no disponible en este dispositivo</string>
+    <string name="vault_fingerprint_btn">Desbloquear con huella</string>
+    <string name="vault_biometric_title">Bóveda de Grabaciones</string>
+    <string name="vault_biometric_subtitle">Verifica tu huella dactilar para acceder a las grabaciones</string>
+    <string name="vault_biometric_negative">Usar PIN</string>
+    <string name="vault_biometric_pin_or_finger_desc">Introduce tu PIN de privacidad o verifica tu huella para acceder a los audios guardados.</string>
+    <string name="vault_biometric_only_desc">Verifica tu huella dactilar para acceder a los audios guardados.</string>
+    <string name="msg_biometric_unavailable">No hay huella dactilar ni biometría configurada en este dispositivo</string>
+
+    <!-- Rule & PIN Dialogs -->
+    <string name="rule_dialog_title">Nueva regla inteligente</string>
+    <string name="rule_name_label">Nombre de la regla</string>
+    <string name="rule_pattern_prefix">Prefijo (ej: 902 o +44)</string>
+    <string name="rule_pattern_exact">Número exacto</string>
+    <string name="rule_pattern_keyword">Palabras clave separadas por coma</string>
+    <string name="rule_pattern_intl">Prefijo local permitido (ej: +34)</string>
+    <string name="rule_match_type">Tipo de coincidencia:</string>
+    <string name="rule_action_label">Acción:</string>
+    <string name="rule_action_reject">Rechazar</string>
+    <string name="rule_action_screen">Filtrar antes</string>
+    <string name="rule_action_voicemail">Buzón</string>
+    <string name="rule_save_btn">Guardar regla</string>
+    <string name="pin_dialog_title">PIN de Bóveda</string>
+    <string name="pin_dialog_desc">Define un PIN numérico (mínimo 4 dígitos) para proteger la pestaña de Grabaciones.</string>
+    <string name="pin_dialog_input">Nuevo PIN</string>
+    <string name="pin_dialog_activate">Activar PIN</string>
+
+    <!-- ViewModel / Repository / Speech Status Messages -->
+    <string name="msg_synced_contacts">Sincronizados %1$d contactos del dispositivo</string>
+    <string name="msg_synced_none">Agenda sincronizada (sin contactos nuevos)</string>
+    <string name="msg_contact_saved">Contacto guardado</string>
+    <string name="msg_contact_blocked">%1$s bloqueado por HyperShield</string>
+    <string name="msg_contact_unblocked">%1$s desbloqueado</string>
+    <string name="msg_contact_deleted">Contacto eliminado</string>
+    <string name="msg_no_telephony">No hay app de telefonía disponible en este entorno</string>
+    <string name="msg_smart_blocked">Bloqueo inteligente: %1$s</string>
+    <string name="msg_sent_voicemail">Enviada al buzón: %1$s</string>
+    <string name="msg_need_mic_screening">Concede permiso de micrófono para transcribir al llamante en vivo</string>
+    <string name="msg_keyword_alert">Alerta de palabra clave (%1$s)</string>
+    <string name="msg_voicemail_saved">Llamada enviada al buzón con transcripción guardada</string>
+    <string name="msg_voicemail_tts">El destinatario no puede atender ahora. Tu mensaje ha sido guardado en el buzón.</string>
+    <string name="msg_rejected_and_blocked">Rechazada y bloqueada permanentemente</string>
+    <string name="msg_rejected">Llamada rechazada</string>
+    <string name="msg_need_mic_record">Se requiere permiso de micrófono para grabar</string>
+    <string name="msg_record_failed">No se pudo iniciar la grabación: %1$s</string>
+    <string name="msg_recording_saved">Grabación guardada en Bóveda (%1$ds)</string>
+    <string name="msg_recording_deleted">Grabación eliminada</string>
+    <string name="msg_logs_cleared">Historial limpiado</string>
+    <string name="msg_rule_activated">Regla inteligente activada</string>
+    <string name="msg_already_recording">Ya hay una grabación en curso</string>
+
+    <!-- Screening Verdict Reasons -->
+    <string name="verdict_manual_block">Contacto bloqueado manualmente</string>
+    <string name="verdict_hidden_block">Número oculto o privado bloqueado por HyperShield</string>
+    <string name="verdict_stir_block">Verificación STIR/SHAKEN fallida (posible suplantación)</string>
+    <string name="verdict_rule_block">Regla inteligente: %1$s</string>
+    <string name="verdict_rule_voicemail">Regla \'%1$s\' -> Buzón directo</string>
+    <string name="verdict_rule_screen">Regla \'%1$s\' exige verificación previa</string>
+    <string name="verdict_intl_unknown">Prefijo internacional desconocido</string>
+    <string name="verdict_quiet_hours">Modo Silencio nocturno activo</string>
+    <string name="verdict_screen_unknown">Número desconocido — evaluado por filtro inteligente</string>
+    <string name="verdict_screen_all">Filtro previo activo para todos los contactos</string>
+    <string name="verdict_voicemail_after_screen">Enviada al buzón tras filtro previo</string>
+    <string name="verdict_rejected_and_blocked">Rechazada y añadida a Bloqueos Inteligentes</string>
+    <string name="verdict_rejected_after_screen">Rechazada en filtro previo</string>
+    <string name="rule_default_blocked_label">Bloqueado tras filtro</string>
+
+    <!-- Speech Parser Categories -->
+    <string name="cat_unclassified">Sin clasificar</string>
+    <string name="cat_pending">Pendiente</string>
+    <string name="cat_delivery">Paquetería / Entrega</string>
+    <string name="cat_medical">Cita / Urgencia</string>
+    <string name="cat_spam">Posible comercial / Spam</string>
+    <string name="cat_work">Profesional</string>
+    <string name="cat_personal">Personal / General</string>
+    <string name="parser_caller_identified">Llamante identificado</string>
+    <string name="parser_no_verbal_reply">Sin respuesta verbal aún</string>
+
+    <!-- CallScreeningService, Riesgo IA, Historial Filtrado y Guía HyperOS -->
+    <string name="nav_filtered">Filtradas</string>
+    <string name="action_close">Cerrar</string>
+    <string name="action_mark_safe">Marcar como seguro</string>
+    <string name="action_report_spam">Reportar spam</string>
+    <string name="channel_suspicious_name">Alertas de Posible Spam</string>
+    <string name="channel_suspicious_desc">Advierte al instante cuando entra una llamada sospechosa de riesgo medio o comercial.</string>
+    <string name="notif_suspicious_title">Posible Spam / Llamada comercial</string>
+    <string name="notif_suspicious_body">%1$s • %2$s</string>
+    <string name="alert_cnap_label">Etiqueta CNAP del operador: %1$s</string>
+    <string name="alert_region_label">Región: %1$s</string>
+    <string name="filter_caution">Sospechosas</string>
+    <string name="dir_screened_allowed">Verificada</string>
+    <string name="dir_screened_caution">Posible spam</string>
+    <string name="filtered_history_title">Historial de llamadas filtradas</string>
+    <string name="filtered_history_subtitle">Evaluaciones silenciosas de CallScreeningService e IA Gemini</string>
+    <string name="filtered_stat_blocked">Bloqueadas</string>
+    <string name="filtered_stat_suspicious">Sospechosas</string>
+    <string name="filtered_tab_blocked">Bloqueadas</string>
+    <string name="filtered_tab_suspicious">Sospechosas</string>
+    <string name="filtered_tab_safe">Seguras</string>
+    <string name="filtered_empty_title">Sin llamadas filtradas aún</string>
+    <string name="filtered_empty_desc">Los números evaluados por HyperShield antes de sonar aparecerán aquí con el motivo asignado.</string>
+    <string name="risk_high_badge">Riesgo Alto</string>
+    <string name="risk_medium_badge">Riesgo Medio</string>
+    <string name="risk_low_badge">Riesgo Bajo</string>
+    <string name="reputation_whitelist_badge">Lista blanca (Seguro)</string>
+    <string name="reputation_blacklist_badge">Lista negra (Spam)</string>
+    <string name="reputation_marked_safe">Marcado como seguro por el usuario</string>
+    <string name="reputation_reported_spam">Reportado como spam por el usuario</string>
+    <string name="msg_marked_safe">%1$s añadido a la lista blanca segura</string>
+    <string name="msg_reported_spam">%1$s reportado como spam y bloqueado</string>
+    <string name="hyperos_guide_title">Protección en segundo plano (HyperOS)</string>
+    <string name="hyperos_guide_desc">Activa el inicio automático (Autostart) y quita las restricciones de batería para que HyperOS no cierre CallScreeningService.</string>
+    <string name="hyperos_autostart_btn">Activar Autostart</string>
+    <string name="hyperos_battery_btn">Batería sin restricciones</string>
+    <string name="privacy_ai_section_title">Filtro silencioso previo con IA</string>
+    <string name="privacy_ai_toggle">Clasificación de riesgo con Gemini IA</string>
+    <string name="privacy_ai_toggle_desc">Evalúa números desconocidos (región, hora, frecuencia, CNAP) en máximo 1.5 s antes de sonar</string>
+    <string name="privacy_autoblock_high">Bloquear automáticamente Riesgo Alto</string>
+    <string name="privacy_autoblock_high_desc">Rechaza spam confirmado o de riesgo alto sin sonar ni mostrar notificación intrusiva</string>
+    <string name="privacy_warn_medium">Alertar en llamadas de Riesgo Medio</string>
+    <string name="privacy_warn_medium_desc">Deja sonar llamadas desconocidas sospechosas mostrando una alerta flotante en pantalla</string>
+    <string name="privacy_test_ai_btn">Probar filtro IA</string>
+    <string name="privacy_open_history_btn">Historial filtrado</string>
+    <string name="privacy_preset_803_label">Prefijo tarificación 803</string>
+    <string name="privacy_preset_803_chip">+ Prefijo 803</string>
+    <string name="rule_action_caution">Alertar (Medio)</string>
+    <string name="rule_action_allow">Permitir</string>
+    <string name="ai_reason_high_default">Alta probabilidad de spam detectada antes del timbre</string>
+    <string name="ai_reason_medium_default">Posible llamada comercial o sospechosa</string>
+    <string name="ai_reason_low_default">Metadatos de llamada legítima / bajo riesgo</string>
+    <string name="ai_error_generic">No se pudo consultar el clasificador Gemini IA</string>
+    <string name="ai_test_dialog_title">Probar filtro CallScreening IA</string>
+    <string name="ai_test_dialog_desc">Simula los metadatos que recibe CallScreeningService (límite 1.5 s) y consulta la clasificación de Gemini.</string>
+    <string name="ai_test_cnap_label">Etiqueta CNAP del operador (opcional)</string>
+    <string name="ai_evaluating_status">Evaluando metadatos con Gemini IA (máx. 1.5 s)…</string>
+    <string name="ai_test_run_btn">Evaluar riesgo</string>
+    <string name="verdict_contact_allowed">Contacto guardado o en lista blanca</string>
+    <string name="verdict_rule_allow">Permitido por regla: %1$s</string>
+    <string name="verdict_rule_caution">Regla de precaución: %1$s</string>
+    <string name="verdict_spam_pattern">Coincide con patrón o prefijo conocido de spam</string>
+    <string name="verdict_medium_suspicious">Número desconocido sospechoso • posible llamada comercial</string>
+
+    <!-- Avisos legales de grabación, selección masiva, compartir y confirmaciones de borrado -->
+    <string name="action_select">Seleccionar</string>
+    <string name="action_select_all">Seleccionar todo</string>
+    <string name="action_deselect_all">Deseleccionar todo</string>
+    <string name="action_share">Compartir</string>
+    <string name="action_accept_continue">Aceptar y continuar</string>
+    <string name="recordings_selected_count">%1$d seleccionados</string>
+    <string name="recordings_share_chooser_title">Compartir grabaciones</string>
+    <string name="msg_share_no_files">No hay archivos de audio disponibles para compartir</string>
+    <string name="msg_recordings_deleted_count">%1$d grabaciones eliminadas</string>
+    <string name="msg_reputation_removed">Número eliminado de la lista</string>
+    <string name="reputation_lists_title">Listas blanca y negra (%1$d)</string>
+    <string name="recording_notice_disable_title">¿Desactivar aviso de grabación?</string>
+    <string name="recording_notice_disable_legal_warning">Advertencia legal: Desactivar el aviso o tono de grabación puede ser ilegal en su país. Muchas leyes exigen notificar a la otra persona antes de grabar. Si continúa, usted asume toda la responsabilidad legal por el uso de esta función.</string>
+    <string name="recording_legal_permanent_notice">Aviso legal: El uso de esta función puede estar restringido o prohibido por las leyes de su país. Usted es el único responsable de cumplir con la normativa local aplicable al utilizarla.</string>
+    <string name="confirm_delete_title">Confirmar eliminación</string>
+    <string name="confirm_delete_single_msg">¿Estás seguro de que deseas eliminar este elemento? Esta acción no se puede deshacer.</string>
+    <string name="confirm_delete_multiple_msg">¿Estás seguro de que deseas eliminar los %1$d elementos seleccionados? Esta acción no se puede deshacer.</string>
+    <string name="confirm_delete_contact_msg">¿Estás seguro de que deseas eliminar a %1$s? Esta acción no se puede deshacer.</string>
+    <string name="confirm_delete_rule_msg">¿Estás seguro de que deseas eliminar la regla «%1$s»? Esta acción no se puede deshacer.</string>
+    <string name="confirm_delete_reputation_msg">¿Estás seguro de que deseas eliminar %1$s de la lista blanca/negra? Esta acción no se puede deshacer.</string>
+
+    <!-- Aplicaciones predeterminadas e InCallService -->
+    <string name="default_apps_section_title">Aplicaciones predeterminadas</string>
+    <string name="default_apps_section_desc">Configura HyperContacts como tu app de teléfono y filtro antispam del sistema.</string>
+    <string name="default_app_dialer_title">App de teléfono (Marcar)</string>
+    <string name="default_app_screening_title">Identificación de llamadas y filtro de spam</string>
+    <string name="default_app_status_default">Predeterminada</string>
+    <string name="default_app_status_not_default">No predeterminada / Configurar</string>
+    <string name="incall_status_ringing">Llamada entrante</string>
+    <string name="incall_status_dialing">Llamando…</string>
+    <string name="incall_status_connecting">Conectando…</string>
+    <string name="incall_status_active">En llamada</string>
+    <string name="incall_status_holding">En espera</string>
+    <string name="incall_answer">Contestar</string>
+    <string name="incall_hangup">Colgar</string>
+    <string name="incall_mute">Silenciar</string>
+    <string name="incall_speaker">Altavoz</string>
+    <string name="incall_status_ended">Llamada finalizada</string>
+    <string name="incall_conference_title">Conferencia</string>
+    <string name="incall_swap_call">Cambiar</string>
+    <string name="incall_recording_badge">Grabando</string>
+    <string name="incall_merge_conference">Combinar / Conferencia</string>
+    <string name="incall_keypad">Teclado</string>
+    <string name="incall_hide_keypad">Ocultar teclado</string>
+    <string name="incall_add_call">Agregar</string>
+    <string name="incall_hold">En espera</string>
+    <string name="incall_record">Grabar</string>
+    <string name="incall_stop_record">Detener</string>
+    <string name="incall_audio_selector_title">Salida de audio</string>
+    <string name="incall_audio_earpiece">Auricular</string>
+    <string name="incall_audio_bluetooth">Bluetooth</string>
+    <string name="incall_audio_wired">Auriculares</string>
+    <string name="incall_return_banner">Volver a la llamada en curso • %1$s</string>
+    <string name="channel_recording_name">Grabación de llamadas</string>
+    <string name="channel_recording_desc">Servicio en primer plano de micrófono activo durante la grabación de llamadas</string>
+    <string name="notif_recording_title">Grabando llamada</string>
+    <string name="notif_recording_body">Grabación de audio en curso con %1$s</string>
+    <string name="msg_record_wait_active">La grabación solo puede iniciarse cuando la llamada esté conectada</string>
+    <string name="accessibility_service_label">Grabación de llamadas HyperContacts</string>
+    <string name="accessibility_service_summary">Permite capturar el audio de llamadas en Xiaomi/HyperOS sin leer el contenido de la pantalla</string>
+    <string name="accessibility_service_description">Permite a HyperContacts grabar el audio de llamadas activas en segundo plano en dispositivos Xiaomi/HyperOS y Android. Este servicio no lee ni recopila el contenido de tus ventanas.</string>
+    <string name="accessibility_recording_title">Permiso de Accesibilidad para Grabación</string>
+    <string name="accessibility_recording_status_active">Activo</string>
+    <string name="accessibility_recording_status_inactive">Inactivo • Obligatorio en HyperOS</string>
+    <string name="accessibility_recording_desc">Activa «Grabación de llamadas HyperContacts» en Accesibilidad &gt; Aplicaciones descargadas para que HyperOS permita capturar el audio durante una llamada activa.</string>
+    <string name="hyperos_restricted_settings_guide">Nota importante de HyperOS 4: Antes de poder encender el interruptor de Accesibilidad, ve a Ajustes &gt; Aplicaciones &gt; Administrar aplicaciones &gt; HyperContacts &gt; Tres puntos arriba a la derecha (⋮) &gt; «Permitir ajustes restringidos».</string>
+    <string name="accessibility_recording_enable_btn">Abrir Accesibilidad</string>
+    <string name="accessibility_recording_manage_btn">Ajustes de Accesibilidad</string>
+    <string name="accessibility_open_app_info_btn">Info de la app (HyperOS)</string>
+    <string name="playback_output_speaker">Altavoz</string>
+    <string name="playback_output_earpiece">Auricular</string>
+    <string name="playback_output_speaker_cd">Salida por altavoz activa, cambiar a auricular</string>
+    <string name="playback_output_earpiece_cd">Salida por auricular activa, cambiar a altavoz</string>
+    <string name="playback_voice_boost_off">Refuerzo de voz (+dB)</string>
+    <string name="playback_voice_boost_on">Refuerzo +18 dB</string>
+    <string name="playback_voice_boost_cd">Activar o desactivar refuerzo extra de voz (+18 dB)</string>
+    <string name="credits_created_by">Creado por Ramiro Choperena</string>
+    <string name="credits_open_github_cd">Abrir repositorio de HyperContacts en GitHub</string>
+
+    <!-- Tipos de regla y regiones -->
+    <string name="rule_type_prefix">Prefijo</string>
+    <string name="rule_type_exact">Exacto</string>
+    <string name="rule_type_international">Internacional</string>
+    <string name="region_international_format">Internacional (%1$s)</string>
+    <string name="region_local_national">Local / Nacional</string>
+
+    <!-- Plurales dinámicos -->
+    <plurals name="contacts_count_subtitle">
+        <item quantity="one">%1$d contacto en la agenda local</item>
+        <item quantity="other">%1$d contactos en la agenda local</item>
+    </plurals>
+    <plurals name="detail_recordings_count">
+        <item quantity="one">Grabación vinculada (%1$d)</item>
+        <item quantity="other">Grabaciones vinculadas (%1$d)</item>
+    </plurals>
+    <plurals name="detail_history_count">
+        <item quantity="one">Llamada reciente (%1$d)</item>
+        <item quantity="other">Historial reciente (%1$d)</item>
+    </plurals>
+    <plurals name="recordings_local_count">
+        <item quantity="one">Almacenamiento local privado (%1$d grabación)</item>
+        <item quantity="other">Almacenamiento local privado (%1$d grabaciones)</item>
+    </plurals>
+    <plurals name="privacy_custom_rules_title">
+        <item quantity="one">Regla personalizada (%1$d)</item>
+        <item quantity="other">Reglas personalizadas (%1$d)</item>
+    </plurals>
+    <plurals name="privacy_rule_hits">
+        <item quantity="one">%1$s • %2$s (%3$d bloqueo)</item>
+        <item quantity="other">%1$s • %2$s (%3$d bloqueos)</item>
+    </plurals>
+    <plurals name="msg_synced_contacts">
+        <item quantity="one">%1$d contacto sincronizado del dispositivo</item>
+        <item quantity="other">%1$d contactos sincronizados del dispositivo</item>
+    </plurals>
+    <plurals name="recordings_selected_count">
+        <item quantity="one">%1$d seleccionada</item>
+        <item quantity="other">%1$d seleccionadas</item>
+    </plurals>
+    <plurals name="msg_recordings_deleted_count">
+        <item quantity="one">%1$d grabación eliminada</item>
+        <item quantity="other">%1$d grabaciones eliminadas</item>
+    </plurals>
+    <plurals name="reputation_lists_title">
+        <item quantity="one">Listas blanca y negra (%1$d registro)</item>
+        <item quantity="other">Listas blanca y negra (%1$d registros)</item>
+    </plurals>
+    <plurals name="confirm_delete_multiple_msg">
+        <item quantity="one">¿Estás seguro de que deseas eliminar %1$d elemento seleccionado? Esta acción no se puede deshacer.</item>
+        <item quantity="other">¿Estás seguro de que deseas eliminar los %1$d elementos seleccionados? Esta acción no se puede deshacer.</item>
+    </plurals>
+</resources>

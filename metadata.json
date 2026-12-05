@@ -1,0 +1,6 @@
+{
+  "name": "HyperContacts",
+  "description": "Contactos, filtro inteligente pre-timbre estilo iOS, grabación de llamadas y gestión avanzada de privacidad para HyperOS.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

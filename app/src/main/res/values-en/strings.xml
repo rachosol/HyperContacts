@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HyperContacts</string>
+    <string name="nav_recents">Recents</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_recordings">Recordings</string>
+    <string name="nav_privacy">Privacy</string>
+    <string name="recents_title">Phone</string>
+    <string name="recents_shield_active">HyperShield active • Smart filter &amp; spam blocking</string>
+    <string name="recents_shield_paused">HyperShield inactive • Filter disabled</string>
+    <string name="privacy_title">Privacy &amp; Blocking</string>
+    <string name="credits_created_by">Created by Ramiro Choperena</string>
+    <string name="credits_open_github_cd">Open HyperContacts repository on GitHub</string>
+    <string name="rule_type_prefix">Prefix</string>
+    <string name="rule_type_exact">Exact</string>
+    <string name="rule_type_international">International</string>
+    <string name="region_international_format">International (%1$s)</string>
+    <string name="region_local_national">Local / National</string>
+
+    <plurals name="contacts_count_subtitle">
+        <item quantity="one">%1$d contact in local directory</item>
+        <item quantity="other">%1$d contacts in local directory</item>
+    </plurals>
+    <plurals name="detail_recordings_count">
+        <item quantity="one">Linked recording (%1$d)</item>
+        <item quantity="other">Linked recordings (%1$d)</item>
+    </plurals>
+    <plurals name="detail_history_count">
+        <item quantity="one">Recent call (%1$d)</item>
+        <item quantity="other">Recent history (%1$d)</item>
+    </plurals>
+    <plurals name="recordings_local_count">
+        <item quantity="one">Private local storage (%1$d recording)</item>
+        <item quantity="other">Private local storage (%1$d recordings)</item>
+    </plurals>
+    <plurals name="privacy_custom_rules_title">
+        <item quantity="one">Custom rule (%1$d)</item>
+        <item quantity="other">Custom rules (%1$d)</item>
+    </plurals>
+    <plurals name="privacy_rule_hits">
+        <item quantity="one">%1$s • %2$s (%3$d block)</item>
+        <item quantity="other">%1$s • %2$s (%3$d blocks)</item>
+    </plurals>
+    <plurals name="msg_synced_contacts">
+        <item quantity="one">Synced %1$d contact from device</item>
+        <item quantity="other">Synced %1$d contacts from device</item>
+    </plurals>
+    <plurals name="recordings_selected_count">
+        <item quantity="one">%1$d selected</item>
+        <item quantity="other">%1$d selected</item>
+    </plurals>
+    <plurals name="msg_recordings_deleted_count">
+        <item quantity="one">%1$d recording deleted</item>
+        <item quantity="other">%1$d recordings deleted</item>
+    </plurals>
+    <plurals name="reputation_lists_title">
+        <item quantity="one">Whitelist &amp; Blacklist (%1$d entry)</item>
+        <item quantity="other">Whitelist &amp; Blacklist (%1$d entries)</item>
+    </plurals>
+    <plurals name="confirm_delete_multiple_msg">
+        <item quantity="one">Are you sure you want to delete %1$d selected item? This action cannot be undone.</item>
+        <item quantity="other">Are you sure you want to delete the %1$d selected items? This action cannot be undone.</item>
+    </plurals>
+</resources>

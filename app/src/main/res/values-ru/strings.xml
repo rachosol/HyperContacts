@@ -1,0 +1,554 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HyperContacts</string>
+
+    <!-- Навигация -->
+    <string name="nav_recents">Недавние</string>
+    <string name="nav_contacts">Контакты</string>
+    <string name="nav_recordings">Записи</string>
+    <string name="nav_privacy">Приватность</string>
+
+    <!-- Общие действия и метки -->
+    <string name="action_answer">Ответить</string>
+    <string name="action_reject">Отклонить</string>
+    <string name="action_voicemail">Голосовая почта</string>
+    <string name="action_call">Позвонить</string>
+    <string name="action_message">Сообщение</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="action_back">Назад</string>
+    <string name="action_edit">Изменить</string>
+    <string name="action_analyze">Анализировать</string>
+    <string name="action_disable">Отключить</string>
+    <string name="action_block">Заблокировать</string>
+    <string name="action_unblock">Разблокировать</string>
+    <string name="cd_dialpad">Клавиатура набора</string>
+    <string name="cd_clear_search">Очистить поиск</string>
+
+    <!-- Каналы уведомлений и фильтрация -->
+    <string name="channel_screening_name">Фильтр вызовов HyperShield</string>
+    <string name="channel_screening_desc">Показывает сведения о входящем вызове до начала звонка.</string>
+    <string name="notif_screening_title">Фильтр HyperShield: %1$s</string>
+    <string name="notif_screening_body">Анализ входящего номера умным фильтром и защитой от спама…</string>
+    <string name="hidden_number_label">Скрытый номер</string>
+    <string name="unknown_label">Неизвестно</string>
+
+    <!-- Недавние и журнал вызовов -->
+    <string name="recents_title">Телефон</string>
+    <string name="recents_shield_active">HyperShield активен • Умный фильтр и защита от спама</string>
+    <string name="recents_shield_paused">HyperShield неактивен • Фильтр отключён</string>
+    <string name="recents_clear_logs">Очистить историю</string>
+    <string name="recents_open_dialpad">Открыть клавиатуру</string>
+    <string name="recents_banner_title">Умный спам-фильтр</string>
+    <string name="recents_banner_desc">До начала звонка HyperContacts анализирует неизвестные номера с помощью ИИ и умных правил, автоматически блокируя спам.</string>
+    <string name="recents_banner_cta">Проверить фильтр</string>
+    <string name="recents_empty_title">Нет недавней активности</string>
+    <string name="recents_empty_desc">Используйте клавиатуру для звонка. Все входящие, проверенные и заблокированные вызовы появятся здесь.</string>
+    <string name="filter_all">Все</string>
+    <string name="filter_screened">Проверенные</string>
+    <string name="filter_blocked">Заблокированные</string>
+    <string name="filter_missed">Пропущенные</string>
+    <string name="dir_incoming">Входящий</string>
+    <string name="dir_outgoing">Исходящий</string>
+    <string name="dir_missed">Пропущенный</string>
+    <string name="dir_screened_answered">Проверен и принят</string>
+    <string name="dir_screened_voicemail">Отправлен на голосовую почту</string>
+    <string name="dir_blocked">Заблокирован</string>
+    <string name="cd_has_recording">Есть запись</string>
+    <string name="cd_call_number">Позвонить %1$s</string>
+    <string name="cd_delete_log">Удалить запись</string>
+
+    <!-- Диалог проверки фильтра -->
+    <string name="pre_ring_dialog_title">Умный фильтр HyperShield</string>
+    <string name="pre_ring_dialog_desc">Введите входящий номер для проверки умных правил блокировки и классификации спама HyperShield.</string>
+    <string name="pre_ring_dialog_number_label">Входящий номер</string>
+    <string name="pre_ring_dialog_stir_label">Статус сети STIR/SHAKEN:</string>
+    <string name="stir_chip_verified">Проверен</string>
+    <string name="stir_chip_unknown">Неизвестно</string>
+    <string name="stir_chip_spoofing">Подмена</string>
+    <string name="pre_ring_dialog_start">Запустить проверку</string>
+
+    <!-- Значки STIR -->
+    <string name="stir_badge_passed">STIR проверен</string>
+    <string name="stir_badge_failed">Возможная подмена</string>
+    <string name="stir_badge_unverified">Не проверен</string>
+
+    <!-- Клавиатура набора -->
+    <string name="dialpad_placeholder">Введите номер</string>
+    <string name="dialpad_backspace">Удалить цифру</string>
+    <string name="dialpad_test_filter">Тест фильтра</string>
+
+    <!-- Экран фильтрации -->
+    <string name="screening_badge_active">ФИЛЬТР АКТИВЕН • МИКРОФОН ВЫКЛ.</string>
+    <string name="screening_default_prompt">Здравствуйте, назовите ваше имя и цель звонка, и я проверю, может ли абонент ответить.</string>
+    <string name="screening_cd_orb">Помощник фильтрации звонков</string>
+    <string name="screening_system_asks">СИСТЕМА СПРАШИВАЕТ ЗВОНЯЩЕГО</string>
+    <string name="screening_stage_asking">РАЗГОВОР СО ЗВОНЯЩИМ…</string>
+    <string name="screening_stage_listening">ПРОСЛУШИВАНИЕ ОТВЕТА…</string>
+    <string name="screening_stage_ready">ЛИЧНОСТЬ И ПРИЧИНА ОПРЕДЕЛЕНЫ</string>
+    <string name="screening_cd_mic">Слушать голос звонящего</string>
+    <string name="screening_who_calls">Звонит: %1$s</string>
+    <string name="screening_category">Категория: %1$s</string>
+    <string name="screening_waiting_voice">Ожидание ответа звонящего… Говорите в микрофон или введите ответ ниже.</string>
+    <string name="screening_waiting_voice_live">Прослушивание аудиоканала звонящего…</string>
+    <string name="screening_downlink_restricted">Прямая транскрибация канала вызова требует системных прав на этом устройстве; вы можете Ответить или Завершить.</string>
+    <string name="screening_incoming_alert_tts">Входящий вызов проверяется фильтром.</string>
+    <string name="screening_speech_unavailable">Распознавание речи недоступно на этом устройстве; введите ответ вручную ниже.</string>
+    <string name="screening_transcript_hint">Напр.: Здравствуйте, курьер, срочная доставка</string>
+    <string name="screening_reject_and_block">Отклонить и добавить в чёрный список</string>
+
+    <!-- Входящий и активный вызов -->
+    <string name="incoming_call_label">ВХОДЯЩИЙ ВЫЗОВ</string>
+    <string name="incoming_call_screen_btn">Проверить вызов</string>
+    <string name="active_call_label">ИДЁТ РАЗГОВОР</string>
+    <string name="active_call_verified_reason">Проверенная причина: %1$s</string>
+    <string name="active_call_recording">Запись вызова • %1$s</string>
+    <string name="active_call_mute">Без звука</string>
+    <string name="active_call_muted">Микр. выкл.</string>
+    <string name="active_call_record">Запись</string>
+    <string name="active_call_stop_rec">Стоп</string>
+    <string name="active_call_speaker">Динамик</string>
+    <string name="active_call_hangup">Сбросить</string>
+    <string name="recording_consent_prompt">Внимание: этот разговор записывается в целях безопасности.</string>
+
+    <!-- Контакты и редактор -->
+    <string name="contacts_title">Контакты</string>
+    <string name="contacts_count_subtitle">%1$d в локальной книге</string>
+    <string name="contacts_sync">Синхр.</string>
+    <string name="contacts_new">Новый контакт</string>
+    <string name="search_contacts_hint">Поиск по имени, номеру или компании…</string>
+    <string name="contacts_favorites_vip">Избранные и VIP</string>
+    <string name="contacts_empty_title">Список контактов пуст</string>
+    <string name="contacts_no_matches">Ничего не найдено</string>
+    <string name="contacts_empty_desc">Импортируйте контакты с устройства или создайте новый контакт с правилами VIP и записи.</string>
+    <string name="contacts_no_matches_desc">Попробуйте другое имя, компанию или номер телефона.</string>
+    <string name="contacts_import_device">Импорт с телефона</string>
+    <string name="contacts_create_first">Создать контакт</string>
+    <string name="cd_contact_photo">Фото: %1$s</string>
+    <string name="cd_vip_contact">VIP-контакт</string>
+    <string name="cd_blocked">Заблокирован</string>
+    <string name="cd_auto_record">Автозапись</string>
+    <string name="editor_new_title">Новый контакт</string>
+    <string name="editor_edit_title">Изменить контакт</string>
+    <string name="editor_choose_photo">Выбрать фото</string>
+    <string name="editor_full_name">Полное имя *</string>
+    <string name="editor_primary_phone">Основной телефон *</string>
+    <string name="editor_secondary_phone">Доп. телефон</string>
+    <string name="editor_company">Компания / Метка</string>
+    <string name="editor_email">Эл. почта</string>
+    <string name="editor_notes">Личные заметки</string>
+    <string name="editor_vip_bypass">VIP (обход тихих часов)</string>
+    <string name="editor_auto_record">Автозапись звонков</string>
+
+    <!-- Карточка контакта -->
+    <string name="detail_not_found">Контакт не найден</string>
+    <string name="detail_favorite">Избранное</string>
+    <string name="detail_info_title">Сведения о контакте</string>
+    <string name="detail_mobile_phone">Мобильный телефон</string>
+    <string name="detail_secondary_phone">Доп. телефон</string>
+    <string name="detail_email">Эл. почта</string>
+    <string name="detail_notes">Заметки</string>
+    <string name="detail_privacy_title">Приватность и запись</string>
+    <string name="detail_vip_title">VIP-контакт</string>
+    <string name="detail_vip_desc">Разрешает звонок даже в режиме «Тихие часы»</string>
+    <string name="detail_autorecord_title">Автоматическая запись</string>
+    <string name="detail_autorecord_desc">Автоматически сохраняет запись разговора с этим контактом в сейф</string>
+    <string name="detail_block_title">Умная блокировка</string>
+    <string name="detail_block_desc">Отклоняет вызовы от этого контакта без звонка</string>
+    <string name="detail_recordings_count">Связанные записи (%1$d)</string>
+    <string name="detail_duration">Длительность: %1$s</string>
+    <string name="detail_history_count">Недавняя история (%1$d)</string>
+    <string name="detail_delete_contact">Удалить контакт</string>
+    <string name="cd_play">Воспроизвести</string>
+
+    <!-- Экран записей -->
+    <string name="vault_title">Сейф записей</string>
+    <string name="vault_protected">Защищённый сейф</string>
+    <string name="vault_pin_desc">Введите PIN-код для доступа к сохранённым аудиозаписям.</string>
+    <string name="vault_pin_label">PIN сейфа</string>
+    <string name="vault_pin_error">Неверный PIN</string>
+    <string name="vault_unlock">Открыть сейф</string>
+    <string name="vault_lock_cd">Заблокировать сейф</string>
+    <string name="recordings_title">Записи</string>
+    <string name="recordings_local_count">Приватное локальное хранилище (%1$d)</string>
+    <string name="recordings_active_title">Идёт запись</string>
+    <string name="recordings_idle_title">Диктофон вызовов и заметок</string>
+    <string name="recordings_elapsed">Длительность: %1$s</string>
+    <string name="recordings_with_consent">С автоматическим уведомлением о записи</string>
+    <string name="recordings_silent">Приватная тихая запись</string>
+    <string name="recordings_manual_label">Ручная запись</string>
+    <string name="recordings_save_btn">Сохранить</string>
+    <string name="recordings_record_btn">Запись</string>
+    <string name="recordings_empty_cd">Сейф записей пуст</string>
+    <string name="recordings_empty_title">Нет сохранённых записей</string>
+    <string name="recordings_empty_desc">Автоматически и вручную записанные звонки сохраняются здесь в закрытом хранилище приложения.</string>
+    <string name="recordings_legal_badge">С уведомлением</string>
+    <string name="recordings_play_pause_cd">Воспроизведение или пауза</string>
+    <string name="recordings_delete_cd">Удалить запись</string>
+
+    <!-- Экран настроек и приватности -->
+    <string name="privacy_title">Приватность и блокировка</string>
+    <string name="privacy_subtitle">Центр HyperShield для HyperOS 4.0</string>
+    <string name="privacy_banner_cd">Щит приватности HyperShield</string>
+    <string name="privacy_role_active">Системный фильтр вызовов активен</string>
+    <string name="privacy_role_ready">Системный фильтр вызовов готов</string>
+    <string name="privacy_role_active_desc">HyperContacts проверяет неизвестные звонки до начала вызова через CallScreeningService и STIR/SHAKEN.</string>
+    <string name="privacy_role_ready_desc">Назначьте HyperContacts приложением для АОН и защиты от спама, чтобы фильтровать все входящие вызовы.</string>
+    <string name="privacy_role_activate_btn">Включить как системный фильтр</string>
+    <string name="privacy_dialer_active">Приложение «Телефон» по умолчанию активно</string>
+    <string name="privacy_dialer_activate_btn">Сделать приложением «Телефон»</string>
+    <string name="privacy_test_prering_btn">Тест фильтра</string>
+    <string name="channel_incoming_call_name">Входящие вызовы</string>
+    <string name="channel_ongoing_call_name">Текущие вызовы</string>
+    <string name="channel_ongoing_call_desc">Тихое уведомление для исходящих и активных вызовов</string>
+    <string name="notif_incoming_call_title">Входящий вызов</string>
+    <string name="notif_incoming_call_body">Откройте HyperContacts для управления вызовом</string>
+    <string name="notif_call_outgoing_title">Исходящий вызов</string>
+    <string name="notif_call_dialing_title">Вызов…</string>
+    <string name="notif_call_active_title">Идёт разговор</string>
+    <string name="notif_call_active_recording_title">Идёт разговор • Запись</string>
+    <string name="notif_call_holding_title">На удержании</string>
+    <string name="notif_call_holding_recording_title">На удержании • Запись</string>
+    <string name="notif_action_open_call">Открыть вызов</string>
+    <string name="notif_action_hangup">Завершить</string>
+    <string name="privacy_ios_section">Умный фильтр вызовов</string>
+    <string name="privacy_ask_before_ring">Умный фильтр и защита от спама</string>
+    <string name="privacy_ask_before_ring_desc">Оценивает неизвестные номера и автоматически блокирует спам до звонка</string>
+    <string name="privacy_unknown_only">Только неизвестные номера</string>
+    <string name="privacy_unknown_only_desc">Сохранённые контакты дозваниваются напрямую без проверки</string>
+    <string name="privacy_greeting_label">Голосовое приветствие для звонящего</string>
+    <string name="privacy_save_greeting">Сохранить приветствие</string>
+    <string name="privacy_smart_blocking_section">Умная блокировка</string>
+    <string name="privacy_block_hidden">Блокировать скрытые номера</string>
+    <string name="privacy_block_hidden_desc">Автоматически отклоняет вызовы без определителя номера</string>
+    <string name="privacy_block_stir">Защита от подмены (STIR/SHAKEN)</string>
+    <string name="privacy_block_stir_desc">Блокирует номера, не прошедшие проверку оператора</string>
+    <string name="privacy_block_intl">Фильтр неизвестных международных кодов</string>
+    <string name="privacy_block_intl_desc">Проверяет международные звонки не из списка контактов</string>
+    <string name="privacy_quiet_hours_section">Умные тихие часы</string>
+    <string name="privacy_quiet_hours_enable">Включить тихие часы</string>
+    <string name="privacy_quiet_hours_desc">Беззвучно блокирует неизвестные звонки с %1$d:00 до %2$d:00</string>
+    <string name="privacy_allow_vip_quiet">Разрешать избранные и VIP</string>
+    <string name="privacy_allow_vip_quiet_desc">Избранные и VIP-контакты продолжают дозваниваться</string>
+    <string name="privacy_custom_rules_title">Пользовательские правила (%1$d)</string>
+    <string name="privacy_new_rule_btn">Новое правило</string>
+    <string name="privacy_preset_902_label">Платный префикс 902/803</string>
+    <string name="privacy_preset_902_chip">+ Префикс 902</string>
+    <string name="privacy_preset_spam_label">Рекламные слова</string>
+    <string name="privacy_preset_spam_pattern">акция, предложение, кредит, страховка, опрос</string>
+    <string name="privacy_preset_spam_chip">+ Спам-слова</string>
+    <string name="privacy_rule_hits">%1$s • %2$s (%3$d блок.)</string>
+    <string name="privacy_delete_rule_cd">Удалить правило</string>
+    <string name="privacy_recording_section">Приватность записи</string>
+    <string name="privacy_autorecord_mode_label">Режим автозаписи:</string>
+    <string name="autorecord_off">Выкл.</string>
+    <string name="autorecord_unknown">Только неизвестные</string>
+    <string name="autorecord_all">Все вызовы</string>
+    <string name="autorecord_selected">Только выбранные контакты</string>
+    <string name="privacy_consent_toggle">Уведомление / сигнал начала записи</string>
+    <string name="privacy_consent_toggle_desc">Воспроизводит предупреждающий сигнал при старте записи</string>
+    <string name="privacy_vault_pin_title">Блокировка сейфа PIN-кодом</string>
+    <string name="privacy_vault_pin_enabled">Защищено PIN-кодом</string>
+    <string name="privacy_vault_pin_disabled">PIN-код не настроен</string>
+    <string name="privacy_vault_pin_change">Изменить / Удалить</string>
+    <string name="privacy_vault_pin_setup">Настроить</string>
+    <string name="privacy_vault_biometric_title">Разблокировка отпечатком</string>
+    <string name="privacy_vault_biometric_desc">Используйте отпечаток пальца или биометрию для открытия сейфа записей</string>
+    <string name="privacy_vault_biometric_unavailable">Биометрия недоступна на этом устройстве</string>
+    <string name="vault_fingerprint_btn">Открыть отпечатком</string>
+    <string name="vault_biometric_title">Сейф записей</string>
+    <string name="vault_biometric_subtitle">Подтвердите отпечаток пальца для просмотра записей</string>
+    <string name="vault_biometric_negative">Использовать PIN</string>
+    <string name="vault_biometric_pin_or_finger_desc">Введите PIN-код или подтвердите отпечаток пальца для доступа к аудиозаписям.</string>
+    <string name="vault_biometric_only_desc">Подтвердите отпечаток пальца или биометрию для доступа к сохранённым записям.</string>
+    <string name="msg_biometric_unavailable">На этом устройстве не настроены биометрические данные</string>
+
+    <!-- Диалоги правил и PIN -->
+    <string name="rule_dialog_title">Новое умное правило</string>
+    <string name="rule_name_label">Название правила</string>
+    <string name="rule_pattern_prefix">Префикс (напр. 8800 или +44)</string>
+    <string name="rule_pattern_exact">Точный номер</string>
+    <string name="rule_pattern_keyword">Ключевые слова через запятую</string>
+    <string name="rule_pattern_intl">Разрешённый местный код (напр. +7)</string>
+    <string name="rule_match_type">Тип совпадения:</string>
+    <string name="rule_action_label">Действие:</string>
+    <string name="rule_action_reject">Отклонить</string>
+    <string name="rule_action_screen">Проверить</string>
+    <string name="rule_action_voicemail">Голосовая почта</string>
+    <string name="rule_save_btn">Сохранить правило</string>
+    <string name="pin_dialog_title">PIN сейфа</string>
+    <string name="pin_dialog_desc">Задайте цифровой PIN-код (минимум 4 цифры) для защиты вкладки «Записи».</string>
+    <string name="pin_dialog_input">Новый PIN</string>
+    <string name="pin_dialog_activate">Включить PIN</string>
+
+    <!-- Системные сообщения -->
+    <string name="msg_synced_contacts">Синхронизировано контактов: %1$d</string>
+    <string name="msg_synced_none">Список контактов актуален (новых нет)</string>
+    <string name="msg_contact_saved">Контакт сохранён</string>
+    <string name="msg_contact_blocked">%1$s заблокирован HyperShield</string>
+    <string name="msg_contact_unblocked">%1$s разблокирован</string>
+    <string name="msg_contact_deleted">Контакт удалён</string>
+    <string name="msg_no_telephony">На этом устройстве нет приложения телефонии</string>
+    <string name="msg_smart_blocked">Умная блокировка: %1$s</string>
+    <string name="msg_sent_voicemail">Отправлено на голосовую почту: %1$s</string>
+    <string name="msg_need_mic_screening">Предоставьте доступ к микрофону для расшифровки речи</string>
+    <string name="msg_keyword_alert">Совпадение ключевого слова (%1$s)</string>
+    <string name="msg_voicemail_saved">Вызов перенаправлен на голосовую почту с расшифровкой</string>
+    <string name="msg_voicemail_tts">Абонент сейчас не может ответить. Ваше сообщение сохранено.</string>
+    <string name="msg_rejected_and_blocked">Отклонено и заблокировано навсегда</string>
+    <string name="msg_rejected">Вызов отклонён</string>
+    <string name="msg_need_mic_record">Для записи требуется разрешение на микрофон</string>
+    <string name="msg_record_failed">Не удалось начать запись: %1$s</string>
+    <string name="msg_recording_saved">Запись сохранена в сейф (%1$d с)</string>
+    <string name="msg_recording_deleted">Запись удалена</string>
+    <string name="msg_logs_cleared">История очищена</string>
+    <string name="msg_rule_activated">Умное правило активировано</string>
+    <string name="msg_already_recording">Запись уже выполняется</string>
+
+    <!-- Причины вердиктов -->
+    <string name="verdict_manual_block">Контакт заблокирован вручную</string>
+    <string name="verdict_hidden_block">Скрытый номер заблокирован HyperShield</string>
+    <string name="verdict_stir_block">Проверка STIR/SHAKEN не пройдена (возможна подмена)</string>
+    <string name="verdict_rule_block">Умное правило: %1$s</string>
+    <string name="verdict_rule_voicemail">Правило «%1$s» -> Голосовая почта</string>
+    <string name="verdict_rule_screen">Правило «%1$s» требует проверки</string>
+    <string name="verdict_intl_unknown">Неизвестный международный префикс</string>
+    <string name="verdict_quiet_hours">Активен режим тихих часов</string>
+    <string name="verdict_screen_unknown">Неизвестный номер — оценка умным фильтром</string>
+    <string name="verdict_screen_all">Проверка активна для всех вызовов</string>
+    <string name="verdict_voicemail_after_screen">Перенаправлено на голосовую почту после проверки</string>
+    <string name="verdict_rejected_and_blocked">Отклонено и добавлено в умную блокировку</string>
+    <string name="verdict_rejected_after_screen">Отклонено во время проверки</string>
+    <string name="rule_default_blocked_label">Заблокировано после проверки</string>
+
+    <!-- Категории -->
+    <string name="cat_unclassified">Без категории</string>
+    <string name="cat_pending">В ожидании</string>
+    <string name="cat_delivery">Доставка / Посылка</string>
+    <string name="cat_medical">Запись / Срочно</string>
+    <string name="cat_spam">Возможная реклама / Спам</string>
+    <string name="cat_work">Деловой</string>
+    <string name="cat_personal">Личный / Общий</string>
+    <string name="parser_caller_identified">Абонент определён</string>
+    <string name="parser_no_verbal_reply">Голосовой ответ ещё не получен</string>
+
+    <!-- CallScreeningService, ИИ-анализ и история фильтрации -->
+    <string name="nav_filtered">Фильтр</string>
+    <string name="action_close">Закрыть</string>
+    <string name="action_mark_safe">Отметить безопасным</string>
+    <string name="action_report_spam">Пожаловаться на спам</string>
+    <string name="channel_suspicious_name">Предупреждения о подозрительных вызовах</string>
+    <string name="channel_suspicious_desc">Мгновенно предупреждает о рекламных и подозрительных звонках.</string>
+    <string name="notif_suspicious_title">Возможный спам / Рекламный звонок</string>
+    <string name="notif_suspicious_body">%1$s • %2$s</string>
+    <string name="alert_cnap_label">Метка оператора CNAP: %1$s</string>
+    <string name="alert_region_label">Регион: %1$s</string>
+    <string name="filter_caution">Подозрительные</string>
+    <string name="dir_screened_allowed">Проверен</string>
+    <string name="dir_screened_caution">Возможный спам</string>
+    <string name="filtered_history_title">История фильтрации</string>
+    <string name="filtered_history_subtitle">Тихая проверка CallScreeningService и Gemini ИИ</string>
+    <string name="filtered_stat_blocked">Заблокировано</string>
+    <string name="filtered_stat_suspicious">Подозрительные</string>
+    <string name="filtered_tab_blocked">Заблокировано</string>
+    <string name="filtered_tab_suspicious">Подозрительные</string>
+    <string name="filtered_tab_safe">Разрешено / Безопасно</string>
+    <string name="filtered_empty_title">Пока нет отфильтрованных вызовов</string>
+    <string name="filtered_empty_desc">Номера, оценённые HyperShield до начала звонка, появятся здесь вместе с причиной оценки.</string>
+    <string name="risk_high_badge">Высокий риск</string>
+    <string name="risk_medium_badge">Средний риск</string>
+    <string name="risk_low_badge">Низкий риск</string>
+    <string name="reputation_whitelist_badge">Белый список (Безопасно)</string>
+    <string name="reputation_blacklist_badge">Чёрный список (Спам)</string>
+    <string name="reputation_marked_safe">Отмечено пользователем как безопасное</string>
+    <string name="reputation_reported_spam">Отмечено пользователем как спам</string>
+    <string name="msg_marked_safe">%1$s добавлен в белый список</string>
+    <string name="msg_reported_spam">%1$s отмечен как спам и заблокирован</string>
+    <string name="hyperos_guide_title">Фоновая защита HyperOS / MIUI</string>
+    <string name="hyperos_guide_desc">Включите автозапуск и снимите ограничения батареи, чтобы HyperOS не завершала CallScreeningService в фоне.</string>
+    <string name="hyperos_autostart_btn">Включить автозапуск</string>
+    <string name="hyperos_battery_btn">Без ограничений батареи</string>
+    <string name="privacy_ai_section_title">Тихий ИИ-фильтр вызовов</string>
+    <string name="privacy_ai_toggle">Оценка риска Gemini ИИ</string>
+    <string name="privacy_ai_toggle_desc">Анализирует неизвестные номера (регион, время, частоту, CNAP) за 1,5 с до звонка</string>
+    <string name="privacy_autoblock_high">Автоблокировка спама высокого риска</string>
+    <string name="privacy_autoblock_high_desc">Бесшумно отклоняет подтверждённый или ИИ-спам высокого риска</string>
+    <string name="privacy_warn_medium">Предупреждать о среднем риске</string>
+    <string name="privacy_warn_medium_desc">Пропускает подозрительный звонок с отображением предупреждения</string>
+    <string name="privacy_test_ai_btn">Тест ИИ-фильтра</string>
+    <string name="privacy_open_history_btn">История фильтрации</string>
+    <string name="privacy_preset_803_label">Платный префикс 803</string>
+    <string name="privacy_preset_803_chip">+ Префикс 803</string>
+    <string name="rule_action_caution">Предупредить</string>
+    <string name="rule_action_allow">Разрешить</string>
+    <string name="ai_reason_high_default">Обнаружена высокая вероятность спама</string>
+    <string name="ai_reason_medium_default">Возможный рекламный или подозрительный вызов</string>
+    <string name="ai_reason_low_default">Метаданные вызова с низким риском</string>
+    <string name="ai_error_generic">Не удалось подключиться к классификатору Gemini ИИ</string>
+    <string name="ai_test_dialog_title">Тест ИИ-фильтра CallScreening</string>
+    <string name="ai_test_dialog_desc">Смоделируйте метаданные CallScreeningService (таймаут 1,5 с) и посмотрите оценку риска Gemini.</string>
+    <string name="ai_test_cnap_label">Метка оператора CNAP (необязательно)</string>
+    <string name="ai_evaluating_status">Анализ метаданных с помощью Gemini ИИ (до 1,5 с)…</string>
+    <string name="ai_test_run_btn">Оценить риск</string>
+    <string name="verdict_contact_allowed">Сохранённый контакт или белый список</string>
+    <string name="verdict_rule_allow">Разрешено правилом: %1$s</string>
+    <string name="verdict_rule_caution">Правило осторожности: %1$s</string>
+    <string name="verdict_spam_pattern">Совпадает с известным шаблоном спама</string>
+    <string name="verdict_medium_suspicious">Подозрительный неизвестный номер • возможна реклама</string>
+
+    <!-- Правовые уведомления, мультивыбор и удаление -->
+    <string name="action_select">Выбрать</string>
+    <string name="action_select_all">Выбрать все</string>
+    <string name="action_deselect_all">Снять выбор</string>
+    <string name="action_share">Поделиться</string>
+    <string name="action_accept_continue">Принять и продолжить</string>
+    <string name="recordings_selected_count">Выбрано: %1$d</string>
+    <string name="recordings_share_chooser_title">Поделиться записями</string>
+    <string name="msg_share_no_files">Нет доступных аудиофайлов для отправки</string>
+    <string name="msg_recordings_deleted_count">Удалено записей: %1$d</string>
+    <string name="msg_reputation_removed">Удалено из списка</string>
+    <string name="reputation_lists_title">Белый и чёрный списки (%1$d)</string>
+    <string name="recording_notice_disable_title">Отключить уведомление о записи?</string>
+    <string name="recording_notice_disable_legal_warning">Юридическое предупреждение: отключение уведомления или звукового сигнала записи может быть незаконным в вашей стране. Закон часто требует предупредить собеседника перед началом записи. Продолжая, вы принимаете на себя всю юридическую ответственность.</string>
+    <string name="recording_legal_permanent_notice">Правовое уведомление: использование этой функции может быть ограничено или запрещено законами вашей страны. Вы несёте полную ответственность за соблюдение местного законодательства.</string>
+    <string name="confirm_delete_title">Подтвердите удаление</string>
+    <string name="confirm_delete_single_msg">Вы уверены, что хотите удалить этот элемент? Это действие нельзя отменить.</string>
+    <string name="confirm_delete_multiple_msg">Вы уверены, что хотите удалить выбранные элементы (%1$d)? Это действие нельзя отменить.</string>
+    <string name="confirm_delete_contact_msg">Вы уверены, что хотите удалить %1$s? Это действие нельзя отменить.</string>
+    <string name="confirm_delete_rule_msg">Вы уверены, что хотите удалить правило «%1$s»? Это действие нельзя отменить.</string>
+    <string name="confirm_delete_reputation_msg">Вы уверены, что хотите удалить %1$s из белого/чёрного списка? Это действие нельзя отменить.</string>
+
+    <!-- Приложения по умолчанию и InCallService -->
+    <string name="default_apps_section_title">Приложения по умолчанию</string>
+    <string name="default_apps_section_desc">Установите HyperContacts как основное приложение «Телефон» и системный спам-фильтр.</string>
+    <string name="default_app_dialer_title">Приложение «Телефон»</string>
+    <string name="default_app_screening_title">АОН и спам-фильтр</string>
+    <string name="default_app_status_default">По умолчанию</string>
+    <string name="default_app_status_not_default">Не по умолчанию / Настроить</string>
+    <string name="incall_status_ringing">Входящий вызов</string>
+    <string name="incall_status_dialing">Вызов…</string>
+    <string name="incall_status_connecting">Соединение…</string>
+    <string name="incall_status_active">В разговоре</string>
+    <string name="incall_status_holding">На удержании</string>
+    <string name="incall_answer">Ответить</string>
+    <string name="incall_hangup">Завершить</string>
+    <string name="incall_mute">Без звука</string>
+    <string name="incall_speaker">Динамик</string>
+    <string name="incall_status_ended">Вызов завершён</string>
+    <string name="incall_conference_title">Конференц-связь</string>
+    <string name="incall_swap_call">Переключить</string>
+    <string name="incall_recording_badge">Запись</string>
+    <string name="incall_merge_conference">Объединить</string>
+    <string name="incall_keypad">Клавиатура</string>
+    <string name="incall_hide_keypad">Скрыть клавиатуру</string>
+    <string name="incall_add_call">Добавить</string>
+    <string name="incall_hold">Удержание</string>
+    <string name="incall_record">Запись</string>
+    <string name="incall_stop_record">Стоп</string>
+    <string name="incall_audio_selector_title">Вывод звука</string>
+    <string name="incall_audio_earpiece">Разговорный динамик</string>
+    <string name="incall_audio_bluetooth">Bluetooth</string>
+    <string name="incall_audio_wired">Гарнитура</string>
+    <string name="incall_return_banner">Вернуться к вызову • %1$s</string>
+    <string name="channel_recording_name">Запись разговоров</string>
+    <string name="channel_recording_desc">Служба микрофона во время записи разговора</string>
+    <string name="notif_recording_title">Запись разговора</string>
+    <string name="notif_recording_body">Идёт аудиозапись разговора с %1$s</string>
+    <string name="msg_record_wait_active">Запись можно начать только после соединения</string>
+    <string name="accessibility_service_label">Запись звонков HyperContacts</string>
+    <string name="accessibility_service_summary">Позволяет записывать звук вызовов на Xiaomi/HyperOS без чтения экрана</string>
+    <string name="accessibility_service_description">Позволяет HyperContacts записывать звук во время активного звонка на устройствах Xiaomi/HyperOS и Android. Служба не считывает содержимое экрана.</string>
+    <string name="accessibility_recording_title">Спецвозможности для записи звонков</string>
+    <string name="accessibility_recording_status_active">Активно</string>
+    <string name="accessibility_recording_status_inactive">Неактивно • Требуется на HyperOS</string>
+    <string name="accessibility_recording_desc">Включите «Запись звонков HyperContacts» в разделе «Спецвозможности &gt; Скачанные приложения», чтобы HyperOS разрешила запись звука во время звонка.</string>
+    <string name="hyperos_restricted_settings_guide">Важно для HyperOS 4: перед включением Спецвозможностей откройте Настройки &gt; Приложения &gt; Все приложения &gt; HyperContacts &gt; три точки вверху справа (⋮) &gt; «Разрешить ограниченные настройки».</string>
+    <string name="accessibility_recording_enable_btn">Открыть спецвозможности</string>
+    <string name="accessibility_recording_manage_btn">Настройки спецвозможностей</string>
+    <string name="accessibility_open_app_info_btn">О приложении (HyperOS)</string>
+    <string name="playback_output_speaker">Динамик</string>
+    <string name="playback_output_earpiece">Слуховой</string>
+    <string name="playback_output_speaker_cd">Включён громкий динамик, переключить на разговорный</string>
+    <string name="playback_output_earpiece_cd">Включён разговорный динамик, переключить на громкий</string>
+    <string name="playback_voice_boost_off">Усиление голоса (+дБ)</string>
+    <string name="playback_voice_boost_on">Усиление +18 дБ</string>
+    <string name="playback_voice_boost_cd">Включить или выключить усиление голоса (+18 дБ)</string>
+    <string name="credits_created_by">Создано Ramiro Choperena</string>
+    <string name="credits_open_github_cd">Открыть репозиторий HyperContacts на GitHub</string>
+
+    <!-- Типы правил и регионы -->
+    <string name="rule_type_prefix">Префикс</string>
+    <string name="rule_type_exact">Точный</string>
+    <string name="rule_type_international">Международный</string>
+    <string name="region_international_format">Международный (%1$s)</string>
+    <string name="region_local_national">Местный / Национальный</string>
+
+    <!-- Множественное число (CLDR для русского языка: one / few / many / other) -->
+    <plurals name="contacts_count_subtitle">
+        <item quantity="one">%1$d контакт в локальной книге</item>
+        <item quantity="few">%1$d контакта в локальной книге</item>
+        <item quantity="many">%1$d контактов в локальной книге</item>
+        <item quantity="other">%1$d контакта в локальной книге</item>
+    </plurals>
+    <plurals name="detail_recordings_count">
+        <item quantity="one">%1$d связанная запись</item>
+        <item quantity="few">%1$d связанные записи</item>
+        <item quantity="many">%1$d связанных записей</item>
+        <item quantity="other">%1$d связанных записей</item>
+    </plurals>
+    <plurals name="detail_history_count">
+        <item quantity="one">%1$d недавний вызов</item>
+        <item quantity="few">%1$d недавних вызова</item>
+        <item quantity="many">%1$d недавних вызовов</item>
+        <item quantity="other">%1$d недавних вызовов</item>
+    </plurals>
+    <plurals name="recordings_local_count">
+        <item quantity="one">Локальное хранилище (%1$d запись)</item>
+        <item quantity="few">Локальное хранилище (%1$d записи)</item>
+        <item quantity="many">Локальное хранилище (%1$d записей)</item>
+        <item quantity="other">Локальное хранилище (%1$d записей)</item>
+    </plurals>
+    <plurals name="privacy_custom_rules_title">
+        <item quantity="one">%1$d пользовательское правило</item>
+        <item quantity="few">%1$d пользовательских правила</item>
+        <item quantity="many">%1$d пользовательских правил</item>
+        <item quantity="other">%1$d пользовательских правил</item>
+    </plurals>
+    <plurals name="privacy_rule_hits">
+        <item quantity="one">%1$s • %2$s (%3$d блокировка)</item>
+        <item quantity="few">%1$s • %2$s (%3$d блокировки)</item>
+        <item quantity="many">%1$s • %2$s (%3$d блокировок)</item>
+        <item quantity="other">%1$s • %2$s (%3$d блокировок)</item>
+    </plurals>
+    <plurals name="msg_synced_contacts">
+        <item quantity="one">Синхронизирован %1$d контакт с устройства</item>
+        <item quantity="few">Синхронизированы %1$d контакта с устройства</item>
+        <item quantity="many">Синхронизировано %1$d контактов с устройства</item>
+        <item quantity="other">Синхронизировано %1$d контактов с устройства</item>
+    </plurals>
+    <plurals name="recordings_selected_count">
+        <item quantity="one">Выбран %1$d элемент</item>
+        <item quantity="few">Выбрано %1$d элемента</item>
+        <item quantity="many">Выбрано %1$d элементов</item>
+        <item quantity="other">Выбрано %1$d элементов</item>
+    </plurals>
+    <plurals name="msg_recordings_deleted_count">
+        <item quantity="one">Удалена %1$d запись</item>
+        <item quantity="few">Удалены %1$d записи</item>
+        <item quantity="many">Удалено %1$d записей</item>
+        <item quantity="other">Удалено %1$d записей</item>
+    </plurals>
+    <plurals name="reputation_lists_title">
+        <item quantity="one">Белый и чёрный списки (%1$d запись)</item>
+        <item quantity="few">Белый и чёрный списки (%1$d записи)</item>
+        <item quantity="many">Белый и чёрный списки (%1$d записей)</item>
+        <item quantity="other">Белый и чёрный списки (%1$d записей)</item>
+    </plurals>
+    <plurals name="confirm_delete_multiple_msg">
+        <item quantity="one">Удалить %1$d выбранный элемент? Это действие нельзя отменить.</item>
+        <item quantity="few">Удалить %1$d выбранных элемента? Это действие нельзя отменить.</item>
+        <item quantity="many">Удалить %1$d выбранных элементов? Это действие нельзя отменить.</item>
+        <item quantity="other">Удалить %1$d выбранных элементов? Это действие нельзя отменить.</item>
+    </plurals>
+</resources>
