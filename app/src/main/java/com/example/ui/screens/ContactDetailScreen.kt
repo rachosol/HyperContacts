@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarOutline
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -64,6 +65,7 @@ import com.example.data.local.CallDirection
 import com.example.data.local.CallLogEntity
 import com.example.data.local.CallRecordingEntity
 import com.example.data.local.ContactEntity
+import com.example.ui.ContactDetailUiState
 import com.example.ui.components.ConfirmDeleteDialog
 import com.example.ui.components.ContactAvatar
 import com.example.ui.components.HyperCard
@@ -78,7 +80,7 @@ import com.example.ui.theme.JetBrainsMono
 
 @Composable
 fun ContactDetailScreen(
-  contact: ContactEntity?,
+  uiState: ContactDetailUiState,
   logs: List<CallLogEntity>,
   recordings: List<CallRecordingEntity>,
   onBack: () -> Unit,
@@ -96,12 +98,65 @@ fun ContactDetailScreen(
   var showEditDialog by remember { mutableStateOf(false) }
   var showDeleteConfirm by remember { mutableStateOf(false) }
 
-  if (contact == null) {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-      Text(stringResource(R.string.detail_not_found))
+  val contact =
+    when (uiState) {
+      is ContactDetailUiState.Loading -> {
+        Box(
+          modifier =
+            Modifier.fillMaxSize()
+              .statusBarsPadding()
+              .testTag("contact_detail_loading"),
+        ) {
+          IconButton(
+            onClick = onBack,
+            modifier =
+              Modifier.align(Alignment.TopStart)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .testTag("detail_back_button"),
+          ) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.action_back),
+            )
+          }
+          CircularProgressIndicator(
+            modifier = Modifier.align(Alignment.Center).size(36.dp),
+            strokeWidth = 3.dp,
+            color = HyperBlue,
+          )
+        }
+        return
+      }
+      is ContactDetailUiState.NotFound -> {
+        Box(
+          modifier =
+            Modifier.fillMaxSize()
+              .statusBarsPadding()
+              .testTag("contact_detail_not_found"),
+        ) {
+          IconButton(
+            onClick = onBack,
+            modifier =
+              Modifier.align(Alignment.TopStart)
+                .padding(horizontal = 16.dp, vertical = 14.dp)
+                .testTag("detail_back_button"),
+          ) {
+            Icon(
+              imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+              contentDescription = stringResource(R.string.action_back),
+            )
+          }
+          Text(
+            text = stringResource(R.string.detail_not_found),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.align(Alignment.Center),
+          )
+        }
+        return
+      }
+      is ContactDetailUiState.Success -> uiState.contact
     }
-    return
-  }
 
   LazyColumn(
     modifier = Modifier.fillMaxSize().testTag("contact_detail_screen"),

@@ -479,7 +479,10 @@ fun HyperContactsRoot(
                   }
                 },
                 onSelectContact = { contactId ->
-                  navController.navigate("contact_detail/$contactId")
+                  viewModel.selectContactDetail(contactId)
+                  navController.navigate("contact_detail/$contactId") {
+                    launchSingleTop = true
+                  }
                 },
                 onCallContact = { num ->
                   val hasCallPerm =
@@ -549,19 +552,19 @@ fun HyperContactsRoot(
               route = ROUTE_CONTACT_DETAIL,
               arguments = listOf(navArgument("contactId") { type = NavType.LongType }),
             ) { backStackEntry ->
-              val contactId = backStackEntry.arguments?.getLong("contactId") ?: 0L
-              val contact by viewModel.observeContact(contactId).collectAsStateWithLifecycle()
-              val contactLogs by
-                viewModel
-                  .observeLogsForNumber(contact?.phoneNumber.orEmpty())
-                  .collectAsStateWithLifecycle()
+              val contactId = backStackEntry.arguments?.getLong("contactId") ?: -1L
+              LaunchedEffect(contactId) {
+                if (contactId >= 0L) {
+                  viewModel.selectContactDetail(contactId)
+                }
+              }
+              val contactDetailState by viewModel.contactDetailUiState.collectAsStateWithLifecycle()
+              val contactLogs by viewModel.contactDetailLogs.collectAsStateWithLifecycle()
               val contactRecordings by
-                viewModel
-                  .observeRecordingsForNumber(contact?.phoneNumber.orEmpty())
-                  .collectAsStateWithLifecycle()
+                viewModel.contactDetailRecordings.collectAsStateWithLifecycle()
 
               ContactDetailScreen(
-                contact = contact,
+                uiState = contactDetailState,
                 logs = contactLogs,
                 recordings = contactRecordings,
                 onBack = { navController.popBackStack() },

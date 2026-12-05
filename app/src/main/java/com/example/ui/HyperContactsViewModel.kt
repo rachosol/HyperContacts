@@ -28,12 +28,19 @@ import com.example.data.repository.ScreeningVerdict
 import com.example.service.ScreeningEventBus
 import com.example.service.SuspiciousCallAlert
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -60,6 +67,39 @@ sealed interface AiDiagnosticUiState {
 
   data class Error(val message: String) : AiDiagnosticUiState
 }
+
+sealed interface ContactDetailUiState {
+  data object Loading : ContactDetailUiState
+
+  data class Success(val contact: ContactEntity) : ContactDetailUiState
+
+  data object NotFound : ContactDetailUiState
+}
+
+internal fun observeContactDetailUiState(
+  source: Flow<ContactEntity?>,
+  initialCached: ContactEntity? = null,
+): Flow<ContactDetailUiState> =
+  flow {
+      var lastValid: ContactEntity? = initialCached
+      if (lastValid != null) {
+        emit(ContactDetailUiState.Success(lastValid))
+      } else {
+        emit(ContactDetailUiState.Loading)
+      }
+      source.collect { latest ->
+        if (latest != null) {
+          lastValid = latest
+          emit(ContactDetailUiState.Success(latest))
+        } else if (lastValid == null) {
+          emit(ContactDetailUiState.NotFound)
+        } else {
+          // Retain last valid contact during transient sync updates or exit animations
+          emit(ContactDetailUiState.Success(lastValid!!))
+        }
+      }
+    }
+    .distinctUntilChanged()
 
 class HyperContactsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -117,6 +157,46 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
 
   private val _hasAudioPermission = MutableStateFlow(false)
   private val _hasContactsPermission = MutableStateFlow(false)
+
+  private val _selectedContactId = MutableStateFlow<Long?>(null)
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val contactDetailUiState: StateFlow<ContactDetailUiState> =
+    _selectedContactId
+      .flatMapLatest { id ->
+        when {
+          id == null -> flowOf(ContactDetailUiState.Loading)
+          id <= 0L -> flowOf(ContactDetailUiState.NotFound)
+          else -> {
+            val cached = contacts.value.firstOrNull { it.id == id }
+            observeContactDetailUiState(
+              source = repository.observeContact(id),
+              initialCached = cached,
+            )
+          }
+        }
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ContactDetailUiState.Loading)
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val contactDetailLogs: StateFlow<List<CallLogEntity>> =
+    contactDetailUiState
+      .map { (it as? ContactDetailUiState.Success)?.contact?.phoneNumber.orEmpty() }
+      .distinctUntilChanged()
+      .flatMapLatest { number ->
+        if (number.isBlank()) flowOf(emptyList()) else repository.observeLogsForNumber(number)
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+  @OptIn(ExperimentalCoroutinesApi::class)
+  val contactDetailRecordings: StateFlow<List<CallRecordingEntity>> =
+    contactDetailUiState
+      .map { (it as? ContactDetailUiState.Success)?.contact?.phoneNumber.orEmpty() }
+      .distinctUntilChanged()
+      .flatMapLatest { number ->
+        if (number.isBlank()) flowOf(emptyList()) else repository.observeRecordingsForNumber(number)
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   val filteredContacts: StateFlow<List<ContactEntity>> =
     combine(contacts, _searchQuery) { list, query ->
@@ -263,20 +343,11 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
     }
   }
 
-  fun observeContact(id: Long): StateFlow<ContactEntity?> =
-    repository
-      .observeContact(id)
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
-
-  fun observeLogsForNumber(number: String): StateFlow<List<CallLogEntity>> =
-    repository
-      .observeLogsForNumber(number)
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-  fun observeRecordingsForNumber(number: String): StateFlow<List<CallRecordingEntity>> =
-    repository
-      .observeRecordingsForNumber(number)
-      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+  fun selectContactDetail(id: Long) {
+    if (_selectedContactId.value != id) {
+      _selectedContactId.value = id
+    }
+  }
 
   fun launchDialerOrCall(phoneNumber: String, hasCallPermission: Boolean) {
     val clean = phoneNumber.trim()

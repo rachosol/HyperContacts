@@ -49,6 +49,7 @@ import com.example.service.InCallPhase
 import com.example.service.shouldAutoRecordCall
 import com.example.ui.AiDiagnosticUiState
 import com.example.ui.CallLogFilter
+import com.example.ui.ContactDetailUiState
 import com.example.ui.FilteredHistoryTab
 import com.example.ui.screens.ContactDetailScreen
 import com.example.ui.screens.FilteredHistoryScreen
@@ -817,7 +818,10 @@ class ExampleRobolectricTest {
     composeTestRule.setContent {
       HyperContactsTheme {
         ContactDetailScreen(
-          contact = ContactEntity(id = 77L, name = "Test User", phoneNumber = "+34600000111"),
+          uiState =
+            ContactDetailUiState.Success(
+              ContactEntity(id = 77L, name = "Test User", phoneNumber = "+34600000111")
+            ),
           logs = emptyList(),
           recordings = emptyList(),
           onBack = {},

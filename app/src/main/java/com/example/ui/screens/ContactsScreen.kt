@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +57,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.data.local.ContactEntity
 import com.example.ui.components.ContactAvatar
@@ -344,15 +346,16 @@ fun ContactEditorDialog(
   onDismiss: () -> Unit,
   onSave: (ContactEntity) -> Unit,
 ) {
-  var name by remember { mutableStateOf(initial?.name.orEmpty()) }
-  var phone by remember { mutableStateOf(initial?.phoneNumber.orEmpty()) }
-  var secondaryPhone by remember { mutableStateOf(initial?.secondaryPhone.orEmpty()) }
-  var email by remember { mutableStateOf(initial?.email.orEmpty()) }
-  var company by remember { mutableStateOf(initial?.company.orEmpty()) }
-  var notes by remember { mutableStateOf(initial?.notes.orEmpty()) }
-  var avatarUri by remember { mutableStateOf(initial?.avatarUri) }
-  var isVip by remember { mutableStateOf(initial?.isVipBypassDnd ?: false) }
-  var autoRecord by remember { mutableStateOf(initial?.autoRecord ?: false) }
+  val editorKey = initial?.id ?: -1L
+  var name by remember(editorKey) { mutableStateOf(initial?.name.orEmpty()) }
+  var phone by remember(editorKey) { mutableStateOf(initial?.phoneNumber.orEmpty()) }
+  var secondaryPhone by remember(editorKey) { mutableStateOf(initial?.secondaryPhone.orEmpty()) }
+  var email by remember(editorKey) { mutableStateOf(initial?.email.orEmpty()) }
+  var company by remember(editorKey) { mutableStateOf(initial?.company.orEmpty()) }
+  var notes by remember(editorKey) { mutableStateOf(initial?.notes.orEmpty()) }
+  var avatarUri by remember(editorKey) { mutableStateOf(initial?.avatarUri) }
+  var isVip by remember(editorKey) { mutableStateOf(initial?.isVipBypassDnd ?: false) }
+  var autoRecord by remember(editorKey) { mutableStateOf(initial?.autoRecord ?: false) }
 
   val photoPickerLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri: Uri? ->
@@ -363,6 +366,8 @@ fun ContactEditorDialog(
 
   AlertDialog(
     onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp),
     title = {
       Text(
         if (initial == null) stringResource(R.string.editor_new_title)
@@ -371,7 +376,10 @@ fun ContactEditorDialog(
     },
     text = {
       Column(
-        modifier = Modifier.verticalScroll(rememberScrollState()),
+        modifier =
+          Modifier.fillMaxWidth()
+            .heightIn(max = 440.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         Row(

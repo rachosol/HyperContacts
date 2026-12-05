@@ -93,7 +93,13 @@ class HyperContactsRepository(
   suspend fun saveContact(contact: ContactEntity, writeToSystemIfPermitted: Boolean = false): Long {
     val now = System.currentTimeMillis()
     val toSave = contact.copy(updatedAt = now, createdAt = if (contact.id == 0L) now else contact.createdAt)
-    val localId = contactDao.insertContact(toSave)
+    val localId =
+      if (toSave.id > 0L) {
+        contactDao.updateContact(toSave)
+        toSave.id
+      } else {
+        contactDao.insertContact(toSave)
+      }
     if (writeToSystemIfPermitted && toSave.systemContactId == null) {
       runCatching { insertIntoSystemContacts(toSave) }
     }
