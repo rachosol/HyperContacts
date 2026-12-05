@@ -529,4 +529,72 @@
         <item quantity="one">¿Estás seguro de que deseas eliminar %1$d elemento seleccionado? Esta acción no se puede deshacer.</item>
         <item quantity="other">¿Estás seguro de que deseas eliminar los %1$d elementos seleccionados? Esta acción no se puede deshacer.</item>
     </plurals>
+
+    <!-- Contact Sources, Bidirectional Deletion, Call Simulator & Grouped Filtered History -->
+    <string name="contacts_sources_btn">Fuentes</string>
+    <string name="contacts_sources_sheet_title">Fuentes y cuentas de contactos</string>
+    <string name="contacts_sources_sheet_desc">Consulta de dónde provienen tus contactos, filtra la agenda por cuenta o elige qué cuentas incluir al sincronizar con Android.</string>
+    <string name="contacts_source_all">Todas las fuentes</string>
+    <string name="contacts_source_phone_local">Teléfono / Local</string>
+    <string name="contacts_source_google">Google</string>
+    <string name="contacts_source_sim">SIM</string>
+    <string name="contacts_source_whatsapp">WhatsApp</string>
+    <string name="contacts_source_other">Cuenta</string>
+    <string name="contacts_sources_filter_section">Filtrar vista actual</string>
+    <string name="contacts_sources_sync_section">Cuentas para sincronizar</string>
+    <string name="contacts_sources_sync_all_toggle">Sincronizar todas las cuentas del dispositivo</string>
+    <string name="contacts_sources_apply_sync">Sincronizar seleccionadas</string>
+    <string name="contacts_sources_empty">Aún no se han detectado cuentas del dispositivo. Concede permiso de Contactos o pulsa Sincronizar.</string>
+    <string name="detail_source_account">Cuenta / Fuente</string>
+    <string name="msg_contact_deleted_system">Contacto eliminado de HyperContacts y del dispositivo Android</string>
+    <string name="msg_contact_deleted_local_only">Contacto eliminado localmente (concede permiso de escritura en Contactos para borrarlo también de Android)</string>
+    <string name="confirm_delete_contact_system_msg">¿Estás seguro de que deseas eliminar a %1$s? Se borrará tanto de HyperContacts como de los contactos del sistema Android para que no vuelva a aparecer al sincronizar.</string>
+
+    <string name="sim_dialog_title">Simulador de filtro de llamadas</string>
+    <string name="sim_dialog_desc">Simula una llamada entrante ejecutando exactamente la cadena real de HyperShield, revisa cada regla evaluada y la respuesta de Gemini IA, y guárdala si lo deseas en el historial de Filtrado.</string>
+    <string name="sim_presets_label">Escenarios rápidos</string>
+    <string name="sim_preset_intl">Internacional +44</string>
+    <string name="sim_preset_hidden">Oculto / Privado</string>
+    <string name="sim_preset_commercial">Comercial 902</string>
+    <string name="sim_preset_spoofing">Spoofing FALLIDO</string>
+    <string name="sim_steps_title">Evaluación paso a paso</string>
+    <string name="sim_gemini_response_title">Análisis de Gemini IA</string>
+    <string name="sim_save_to_history_btn">Guardar en Filtrado</string>
+    <string name="sim_saved_to_history_badge">Guardado en el historial de Filtrado</string>
+    <string name="sim_verdict_blocked">Bloqueada</string>
+    <string name="sim_verdict_caution">Alertada / Sospechosa</string>
+    <string name="sim_verdict_allowed">Permitida</string>
+    <string name="sim_stage_whitelist">Agenda y lista blanca</string>
+    <string name="sim_stage_blacklist">Lista negra manual</string>
+    <string name="sim_stage_hidden">Escudo de números ocultos</string>
+    <string name="sim_stage_stir">Anti-spoofing (STIR/SHAKEN)</string>
+    <string name="sim_stage_rules">Reglas personalizadas de prefijo/número</string>
+    <string name="sim_stage_international">Filtro internacional desconocido</string>
+    <string name="sim_stage_quiet_hours">Horario silencioso</string>
+    <string name="sim_stage_gemini">Evaluación de riesgo con Gemini IA</string>
+    <string name="sim_stage_heuristic">Heurística local de respaldo</string>
+    <string name="sim_detail_not_matched">Sin coincidencia — pasa a la siguiente fase</string>
+    <string name="sim_detail_disabled">Filtro desactivado en Configuración</string>
+    <string name="sim_detail_gemini_fallback">No disponible (%1$s) — usando heurística local</string>
+    <string name="sim_detail_gemini_disabled">Análisis IA desactivado — usando heurística local</string>
+    <string name="sim_detail_quiet_outside">Fuera del horario silencioso configurado</string>
+    <string name="msg_sim_saved_history">Llamada simulada guardada en el historial de Filtrado</string>
+
+    <string name="filtered_tab_alerts">Alertas</string>
+    <string name="filtered_tap_for_timeline">Toca para ver el historial cronológico completo</string>
+    <string name="filtered_sheet_title">Historial cronológico de eventos</string>
+    <string name="filtered_action_blocked">Bloqueada</string>
+    <string name="filtered_action_alerted">Alertada / Sospechosa</string>
+    <string name="filtered_action_allowed">Permitida</string>
+    <string name="filtered_delete_group_msg">¿Estás seguro de que deseas eliminar los %1$d registros filtrados de %2$s? Esta acción no se puede deshacer.</string>
+    <string name="filtered_source_label">Origen: %1$s</string>
+
+    <plurals name="contacts_source_count">
+        <item quantity="one">%1$d contacto</item>
+        <item quantity="other">%1$d contactos</item>
+    </plurals>
+    <plurals name="filtered_attempts_count">
+        <item quantity="one">%1$d intento</item>
+        <item quantity="other">%1$d intentos</item>
+    </plurals>
 </resources>

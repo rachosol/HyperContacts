@@ -132,6 +132,7 @@ fun PrivacyScreen(
   onTestAiScreening: (String, String?, StirShakenStatus) -> Unit,
   onClearAiDiagnostic: () -> Unit,
   onOpenFilteredHistory: () -> Unit,
+  onSaveSimulatedCall: () -> Unit = {},
 ) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
@@ -805,6 +806,7 @@ fun PrivacyScreen(
       diagnosticState = aiDiagnosticState,
       onDismiss = { showAiTestDialog = false },
       onRunEvaluation = onTestAiScreening,
+      onSaveToHistory = onSaveSimulatedCall,
     )
   }
 

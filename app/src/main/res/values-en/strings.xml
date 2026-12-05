@@ -61,4 +61,12 @@
         <item quantity="one">Are you sure you want to delete %1$d selected item? This action cannot be undone.</item>
         <item quantity="other">Are you sure you want to delete the %1$d selected items? This action cannot be undone.</item>
     </plurals>
+    <plurals name="contacts_source_count">
+        <item quantity="one">%1$d contact</item>
+        <item quantity="other">%1$d contacts</item>
+    </plurals>
+    <plurals name="filtered_attempts_count">
+        <item quantity="one">%1$d attempt</item>
+        <item quantity="other">%1$d attempts</item>
+    </plurals>
 </resources>

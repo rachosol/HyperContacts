@@ -61,6 +61,9 @@ interface CallLogDao {
   @Query("DELETE FROM call_logs WHERE id = :id")
   suspend fun deleteLogById(id: Long)
 
+  @Query("DELETE FROM call_logs WHERE id IN (:ids)")
+  suspend fun deleteLogsByIds(ids: List<Long>)
+
   @Query("DELETE FROM call_logs")
   suspend fun clearAllLogs()
 }

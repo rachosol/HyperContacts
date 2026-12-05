@@ -57,11 +57,11 @@
 ## Key Features
 
 - **Full Default Phone & Caller ID Integration:** Operates simultaneously as your Default Phone app (`ROLE_DIALER` / `InCallService`) and Default Caller ID & Spam app (`ROLE_CALL_SCREENING` / `CallScreeningService`) with full lock-screen call display (`InCallActivity`).
-- **HyperShield Intelligent Call Filtering:** Protects you with STIR/SHAKEN anti-spoofing verification, hidden/private number rejection, international prefix filtering, Smart Quiet Hours with **Favorites & VIP bypass**, custom rules (*Prefix*, *Exact*, *International*), and local Whitelist/Blacklist management.
+- **HyperShield Intelligent Call Filtering & Interactive Simulator:** Protects you with STIR/SHAKEN anti-spoofing verification, hidden/private number rejection, international prefix filtering, Smart Quiet Hours with **Favorites & VIP bypass**, custom rules (*Prefix*, *Exact*, *International*), local Whitelist/Blacklist management, an **interactive incoming call filter simulator** with step-by-step Gemini AI trace, and a **grouped Filtered History** view with chronological per-number timelines.
 - **High-Clarity Call Recording Vault (HyperOS 4 Ready):** Captures incoming and outgoing calls via a dedicated foreground `AccessibilityService` + `AudioRecord` (`UNPROCESSED` source with automatic `VOICE_RECOGNITION` fallback), applying real-time 16-bit PCM Dynamic Range Compression & Auto-Leveling before AAC/M4A encoding.
 - **Built-In Vault Player & Security:** Stored privately inside app-local storage (hidden from public media galleries), locked behind **Biometric / PIN authentication**, with instant **Speaker / Earpiece output switching**, **+18 dB Voice Boost**, playback speed controls, file size/duration diagnostics, and secure `FileProvider` sharing.
 - **Full-Screen Active Call Controls:** Real-time call timer, live recording status indicator, DTMF keypad, Hold, Add Call, Conference Merge, audio route selector (*Bluetooth*, *Headset*, *Earpiece*, *Speaker*), and consolidated dynamic notifications.
-- **Modern Contacts & Smart Dialer:** Local contacts directory with device sync (`ContactsContract`), Favorites/VIP carousel, T9 dialpad, and zero-permission Android Photo Picker (`PickVisualMedia`).
+- **Modern Contacts, Account Sources & Smart Dialer:** Local contacts directory with bidirectional Android system sync and real deletion (`ContactsContract`), an **account/source selector** (*Google*, *Phone/Local*, *SIM*, *WhatsApp*), Favorites/VIP carousel, T9 dialpad, and zero-permission Android Photo Picker (`PickVisualMedia`).
 - **Native 10-Language Per-App Localization:** Built-in support for Android 13+ Per-App Language (`locales_config.xml`), CLDR grammatical plurals, and live configuration refresh without restarting the app.
 
 ---

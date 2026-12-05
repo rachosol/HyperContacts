@@ -24,7 +24,11 @@ import com.example.data.local.SpamReputationEntity
 import com.example.data.local.StirShakenStatus
 import com.example.data.preferences.AutoRecordMode
 import com.example.data.preferences.PrivacySettings
+import com.example.data.repository.ContactSourceAccount
+import com.example.data.repository.FilteredHistoryGroup
+import com.example.data.repository.ScreeningSimulationResult
 import com.example.data.repository.ScreeningVerdict
+import com.example.data.repository.groupFilteredHistoryLogs
 import com.example.service.ScreeningEventBus
 import com.example.service.SuspiciousCallAlert
 import kotlinx.coroutines.CancellationException
@@ -52,10 +56,11 @@ enum class CallLogFilter(@StringRes val labelRes: Int) {
 }
 
 enum class FilteredHistoryTab(@StringRes val labelRes: Int) {
-  ALL(R.string.filter_all),
+  ALERTS(R.string.filtered_tab_alerts),
   BLOCKED(R.string.filtered_tab_blocked),
   SUSPICIOUS(R.string.filtered_tab_suspicious),
   SAFE(R.string.filtered_tab_safe),
+  ALL(R.string.filter_all),
 }
 
 sealed interface AiDiagnosticUiState {
@@ -63,7 +68,10 @@ sealed interface AiDiagnosticUiState {
 
   data object Loading : AiDiagnosticUiState
 
-  data class Success(val phoneNumber: String, val verdict: ScreeningVerdict) : AiDiagnosticUiState
+  data class Success(
+    val result: ScreeningSimulationResult,
+    val savedToHistory: Boolean = false,
+  ) : AiDiagnosticUiState
 
   data class Error(val message: String) : AiDiagnosticUiState
 }
@@ -100,6 +108,38 @@ internal fun observeContactDetailUiState(
       }
     }
     .distinctUntilChanged()
+
+internal fun filterScreenedCallLogs(
+  logs: List<CallLogEntity>,
+  tab: FilteredHistoryTab,
+): List<CallLogEntity> {
+  val screenedOnly =
+    logs.filter {
+      it.direction == CallDirection.BLOCKED ||
+        it.direction == CallDirection.SCREENED_CAUTION ||
+        it.direction == CallDirection.SCREENED_ALLOWED ||
+        it.riskLevel != RiskLevel.SAFE ||
+        !it.blockReason.isNullOrBlank()
+    }
+  return when (tab) {
+    FilteredHistoryTab.ALERTS ->
+      screenedOnly.filter {
+        it.direction == CallDirection.BLOCKED ||
+          it.direction == CallDirection.SCREENED_CAUTION ||
+          it.riskLevel == RiskLevel.HIGH ||
+          it.riskLevel == RiskLevel.CAUTION
+      }
+    FilteredHistoryTab.BLOCKED ->
+      screenedOnly.filter { it.direction == CallDirection.BLOCKED || it.riskLevel == RiskLevel.HIGH }
+    FilteredHistoryTab.SUSPICIOUS ->
+      screenedOnly.filter {
+        it.direction == CallDirection.SCREENED_CAUTION || it.riskLevel == RiskLevel.CAUTION
+      }
+    FilteredHistoryTab.SAFE ->
+      screenedOnly.filter { it.direction == CallDirection.SCREENED_ALLOWED }
+    FilteredHistoryTab.ALL -> screenedOnly
+  }
+}
 
 class HyperContactsViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -140,10 +180,16 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
   private val _searchQuery = MutableStateFlow("")
   val searchQuery: StateFlow<String> = _searchQuery.asStateFlow()
 
+  private val _contactSources = MutableStateFlow<List<ContactSourceAccount>>(emptyList())
+  val contactSources: StateFlow<List<ContactSourceAccount>> = _contactSources.asStateFlow()
+
+  private val _activeContactSourceKey = MutableStateFlow<String?>(null)
+  val activeContactSourceKey: StateFlow<String?> = _activeContactSourceKey.asStateFlow()
+
   private val _logFilter = MutableStateFlow(CallLogFilter.ALL)
   val logFilter: StateFlow<CallLogFilter> = _logFilter.asStateFlow()
 
-  private val _historyTab = MutableStateFlow(FilteredHistoryTab.ALL)
+  private val _historyTab = MutableStateFlow(FilteredHistoryTab.ALERTS)
   val historyTab: StateFlow<FilteredHistoryTab> = _historyTab.asStateFlow()
 
   private val _aiDiagnosticState = MutableStateFlow<AiDiagnosticUiState>(AiDiagnosticUiState.Idle)
@@ -199,11 +245,14 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   val filteredContacts: StateFlow<List<ContactEntity>> =
-    combine(contacts, _searchQuery) { list, query ->
+    combine(contacts, _searchQuery, _activeContactSourceKey) { list, query, sourceKey ->
+        val bySource =
+          if (sourceKey == null) list
+          else list.filter { ContactSourceAccount.keyFor(it) == sourceKey }
         val q = query.trim().lowercase()
-        if (q.isEmpty()) list
+        if (q.isEmpty()) bySource
         else
-          list.filter {
+          bySource.filter {
             it.name.lowercase().contains(q) ||
               it.phoneNumber.lowercase().contains(q) ||
               it.company.lowercase().contains(q) ||
@@ -224,28 +273,12 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   val filteredScreeningLogs: StateFlow<List<CallLogEntity>> =
-    combine(callLogs, _historyTab) { logs, tab ->
-        val screenedOnly =
-          logs.filter {
-            it.direction == CallDirection.BLOCKED ||
-              it.direction == CallDirection.SCREENED_CAUTION ||
-              it.direction == CallDirection.SCREENED_ALLOWED ||
-              it.riskLevel != RiskLevel.SAFE ||
-              !it.blockReason.isNullOrBlank() ||
-              !it.screeningReason.isNullOrBlank()
-          }
-        when (tab) {
-          FilteredHistoryTab.ALL -> screenedOnly
-          FilteredHistoryTab.BLOCKED ->
-            screenedOnly.filter { it.direction == CallDirection.BLOCKED }
-          FilteredHistoryTab.SUSPICIOUS ->
-            screenedOnly.filter { it.direction == CallDirection.SCREENED_CAUTION }
-          FilteredHistoryTab.SAFE ->
-            screenedOnly.filter {
-              it.direction == CallDirection.SCREENED_ALLOWED || it.riskLevel == RiskLevel.SAFE
-            }
-        }
-      }
+    combine(callLogs, _historyTab) { logs, tab -> filterScreenedCallLogs(logs, tab) }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+  val groupedFilteredLogs: StateFlow<List<FilteredHistoryGroup>> =
+    filteredScreeningLogs
+      .map { groupFilteredHistoryLogs(it) }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
   init {
@@ -258,6 +291,7 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
       if (settings.autoDeleteDays > 0) {
         repository.purgeExpiredRecordings(settings.autoDeleteDays)
       }
+      _contactSources.value = runCatching { repository.queryDeviceContactSources() }.getOrDefault(emptyList())
     }
     viewModelScope.launch {
       app.localeTag.drop(1).collect {
@@ -292,9 +326,36 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
     ScreeningEventBus.clearAlert()
   }
 
+  fun refreshContactSources() {
+    viewModelScope.launch {
+      _contactSources.value =
+        runCatching { repository.queryDeviceContactSources() }.getOrDefault(emptyList())
+    }
+  }
+
+  fun setActiveContactSourceFilter(accountKey: String?) {
+    _activeContactSourceKey.value = accountKey
+  }
+
+  fun updateSelectedSyncAccountsAndSync(selectedKeys: Set<String>) {
+    viewModelScope.launch {
+      repository.privacyPreferences.updateSettings {
+        it.copy(selectedContactSyncAccounts = selectedKeys)
+      }
+      val count = runCatching { repository.syncDeviceContacts(selectedKeys) }.getOrDefault(0)
+      _contactSources.value =
+        runCatching { repository.queryDeviceContactSources() }.getOrDefault(emptyList())
+      _statusMessage.value =
+        if (count > 0) app.resources.getQuantityString(R.plurals.msg_synced_contacts, count, count)
+        else app.getString(R.string.msg_synced_none)
+    }
+  }
+
   fun syncDeviceContacts() {
     viewModelScope.launch {
       val count = runCatching { repository.syncDeviceContacts() }.getOrDefault(0)
+      _contactSources.value =
+        runCatching { repository.queryDeviceContactSources() }.getOrDefault(emptyList())
       _statusMessage.value =
         if (count > 0) app.resources.getQuantityString(R.plurals.msg_synced_contacts, count, count)
         else app.getString(R.string.msg_synced_none)
@@ -304,6 +365,8 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
   fun saveContact(contact: ContactEntity) {
     viewModelScope.launch {
       repository.saveContact(contact, writeToSystemIfPermitted = _hasContactsPermission.value)
+      _contactSources.value =
+        runCatching { repository.queryDeviceContactSources() }.getOrDefault(emptyList())
       _statusMessage.value = app.getString(R.string.msg_contact_saved)
     }
   }
@@ -338,8 +401,15 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
 
   fun deleteContact(id: Long) {
     viewModelScope.launch {
-      repository.deleteContact(id)
-      _statusMessage.value = app.getString(R.string.msg_contact_deleted)
+      val result = repository.deleteContact(id)
+      _contactSources.value =
+        runCatching { repository.queryDeviceContactSources() }.getOrDefault(emptyList())
+      _statusMessage.value =
+        when {
+          result.deletedFromSystem -> app.getString(R.string.msg_contact_deleted_system)
+          _hasContactsPermission.value -> app.getString(R.string.msg_contact_deleted)
+          else -> app.getString(R.string.msg_contact_deleted_local_only)
+        }
     }
   }
 
@@ -401,87 +471,38 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
     viewModelScope.launch {
       _aiDiagnosticState.value = AiDiagnosticUiState.Loading
       try {
-        val result =
-          repository.runDiagnosticAiEvaluation(
+        val simulation =
+          repository.simulateIncomingCallEvaluation(
             phoneNumber = clean,
             stirShakenStatus = stirShakenStatus,
             cnapDisplayName = cnapLabel?.takeIf { it.isNotBlank() },
           )
-        result
-          .onSuccess { verdict ->
-            _aiDiagnosticState.value = AiDiagnosticUiState.Success(clean, verdict)
-            when (verdict) {
-              is ScreeningVerdict.Block ->
-                repository.logCall(
-                  CallLogEntity(
-                    phoneNumber = clean,
-                    direction = CallDirection.BLOCKED,
-                    cnapLabel = verdict.cnapLabel,
-                    countryRegion = verdict.countryRegion,
-                    classificationSource = verdict.source,
-                    screeningReason = verdict.reason,
-                    stirShakenStatus = stirShakenStatus,
-                    riskLevel = RiskLevel.HIGH,
-                    blockReason = verdict.reason,
-                  )
-                )
-              is ScreeningVerdict.WarnMedium -> {
-                val alert =
-                  SuspiciousCallAlert(
-                    phoneNumber = clean,
-                    cnapLabel = verdict.cnapLabel,
-                    countryRegion = verdict.countryRegion,
-                    reason = verdict.reason,
-                    source = verdict.source,
-                    stirShakenStatus = stirShakenStatus,
-                  )
-                ScreeningEventBus.postSuspiciousAlert(alert)
-                repository.logCall(
-                  CallLogEntity(
-                    phoneNumber = clean,
-                    contactName = verdict.cnapLabel,
-                    direction = CallDirection.SCREENED_CAUTION,
-                    cnapLabel = verdict.cnapLabel,
-                    countryRegion = verdict.countryRegion,
-                    classificationSource = verdict.source,
-                    screeningReason = verdict.reason,
-                    stirShakenStatus = stirShakenStatus,
-                    riskLevel = RiskLevel.CAUTION,
-                  )
-                )
-              }
-              is ScreeningVerdict.Allow ->
-                repository.logCall(
-                  CallLogEntity(
-                    phoneNumber = clean,
-                    contactName = verdict.matchedContact?.name ?: verdict.cnapLabel,
-                    direction = CallDirection.SCREENED_ALLOWED,
-                    cnapLabel = verdict.cnapLabel,
-                    countryRegion = verdict.countryRegion,
-                    classificationSource = verdict.source,
-                    screeningReason = verdict.reason,
-                    stirShakenStatus = stirShakenStatus,
-                    riskLevel = RiskLevel.SAFE,
-                  )
-                )
-            }
-          }
-          .onFailure { err ->
-            Log.e(TAG, "Gemini diagnostic screening failed", err)
-            _aiDiagnosticState.value =
-              AiDiagnosticUiState.Error(
-                err.localizedMessage ?: app.getString(R.string.ai_error_generic)
-              )
-          }
+        _aiDiagnosticState.value = AiDiagnosticUiState.Success(simulation, savedToHistory = false)
       } catch (ce: CancellationException) {
         throw ce
       } catch (e: Exception) {
-        Log.e(TAG, "Gemini diagnostic screening failed", e)
+        Log.e(TAG, "Screening simulator evaluation failed", e)
         _aiDiagnosticState.value =
           AiDiagnosticUiState.Error(
             e.localizedMessage ?: app.getString(R.string.ai_error_generic)
           )
       }
+    }
+  }
+
+  fun saveSimulatedCallToHistory() {
+    val current = _aiDiagnosticState.value as? AiDiagnosticUiState.Success ?: return
+    if (current.savedToHistory) return
+    viewModelScope.launch {
+      val sim = current.result
+      repository.persistScreeningVerdict(
+        phoneNumber = sim.phoneNumber,
+        stirShakenStatus = sim.stirShakenStatus,
+        verdict = sim.verdict,
+        timestamp = System.currentTimeMillis(),
+      )
+      _aiDiagnosticState.value = current.copy(savedToHistory = true)
+      _statusMessage.value = app.getString(R.string.msg_sim_saved_history)
     }
   }
 
@@ -584,6 +605,10 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
 
   fun deleteCallLog(id: Long) {
     viewModelScope.launch { repository.deleteCallLog(id) }
+  }
+
+  fun deleteCallLogs(ids: List<Long>) {
+    viewModelScope.launch { repository.deleteCallLogs(ids) }
   }
 
   fun clearAllLogs() {

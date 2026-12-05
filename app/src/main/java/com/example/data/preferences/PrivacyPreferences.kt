@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.R
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,7 @@ data class PrivacySettings(
   val vaultLockEnabled: Boolean = false,
   val vaultPin: String = "",
   val vaultBiometricEnabled: Boolean = false,
+  val selectedContactSyncAccounts: Set<String> = emptySet(),
 )
 
 class PrivacyPreferences(private val context: Context) {
@@ -62,6 +64,7 @@ class PrivacyPreferences(private val context: Context) {
     val VAULT_LOCK_ENABLED = booleanPreferencesKey("vault_lock_enabled")
     val VAULT_PIN = stringPreferencesKey("vault_pin")
     val VAULT_BIOMETRIC_ENABLED = booleanPreferencesKey("vault_biometric_enabled")
+    val SELECTED_CONTACT_SYNC_ACCOUNTS = stringSetPreferencesKey("selected_contact_sync_accounts")
   }
 
   val settingsFlow: Flow<PrivacySettings> =
@@ -86,6 +89,7 @@ class PrivacyPreferences(private val context: Context) {
         vaultLockEnabled = prefs[Keys.VAULT_LOCK_ENABLED] ?: false,
         vaultPin = prefs[Keys.VAULT_PIN] ?: "",
         vaultBiometricEnabled = prefs[Keys.VAULT_BIOMETRIC_ENABLED] ?: false,
+        selectedContactSyncAccounts = prefs[Keys.SELECTED_CONTACT_SYNC_ACCOUNTS] ?: emptySet(),
       )
     }
 
@@ -117,6 +121,7 @@ class PrivacyPreferences(private val context: Context) {
           vaultLockEnabled = prefs[Keys.VAULT_LOCK_ENABLED] ?: false,
           vaultPin = prefs[Keys.VAULT_PIN] ?: "",
           vaultBiometricEnabled = prefs[Keys.VAULT_BIOMETRIC_ENABLED] ?: false,
+          selectedContactSyncAccounts = prefs[Keys.SELECTED_CONTACT_SYNC_ACCOUNTS] ?: emptySet(),
         )
       val next = transform(current)
       prefs[Keys.AI_SCREENING_ENABLED] = next.aiScreeningEnabled
@@ -135,6 +140,7 @@ class PrivacyPreferences(private val context: Context) {
       prefs[Keys.VAULT_LOCK_ENABLED] = next.vaultLockEnabled
       prefs[Keys.VAULT_PIN] = next.vaultPin
       prefs[Keys.VAULT_BIOMETRIC_ENABLED] = next.vaultBiometricEnabled
+      prefs[Keys.SELECTED_CONTACT_SYNC_ACCOUNTS] = next.selectedContactSyncAccounts
     }
   }
 }

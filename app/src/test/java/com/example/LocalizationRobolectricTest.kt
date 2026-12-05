@@ -76,6 +76,14 @@ class LocalizationRobolectricTest {
       val pluralFive = ctx.resources.getQuantityString(R.plurals.contacts_count_subtitle, 5, 5)
       assertTrue("Plural(1) should contain 1 for $tag: $pluralOne", pluralOne.contains("1"))
       assertTrue("Plural(5) should contain 5 for $tag: $pluralFive", pluralFive.contains("5"))
+
+      assertTrue("Sources button empty for $tag", ctx.getString(R.string.contacts_sources_btn).isNotBlank())
+      assertTrue("Simulator title empty for $tag", ctx.getString(R.string.sim_dialog_title).isNotBlank())
+      assertTrue("Filtered alerts tab empty for $tag", ctx.getString(R.string.filtered_tab_alerts).isNotBlank())
+      val attemptsTwo = ctx.resources.getQuantityString(R.plurals.filtered_attempts_count, 2, 2)
+      assertTrue("Attempts plural(2) should contain 2 for $tag: $attemptsTwo", attemptsTwo.contains("2"))
+      val srcCount = ctx.resources.getQuantityString(R.plurals.contacts_source_count, 3, 3)
+      assertTrue("Source count plural(3) should contain 3 for $tag: $srcCount", srcCount.contains("3"))
     }
   }
 
@@ -97,6 +105,10 @@ class LocalizationRobolectricTest {
     assertTrue("Expected singular form for 21 in $twentyOne", twentyOne.contains("21 контакт "))
     assertTrue("Expected paucal form for 24 in $twentyFour", twentyFour.contains("24 контакта"))
     assertTrue("Expected genitive plural for 25 in $twentyFive", twentyFive.contains("25 контактов"))
+
+    assertEquals("1 попытка", ruCtx.resources.getQuantityString(R.plurals.filtered_attempts_count, 1, 1))
+    assertEquals("3 попытки", ruCtx.resources.getQuantityString(R.plurals.filtered_attempts_count, 3, 3))
+    assertEquals("5 попыток", ruCtx.resources.getQuantityString(R.plurals.filtered_attempts_count, 5, 5))
   }
 
   @Test
@@ -110,6 +122,11 @@ class LocalizationRobolectricTest {
 
     assertEquals("1 grabación eliminada", esCtx.resources.getQuantityString(R.plurals.msg_recordings_deleted_count, 1, 1))
     assertEquals("3 grabaciones eliminadas", esCtx.resources.getQuantityString(R.plurals.msg_recordings_deleted_count, 3, 3))
+
+    assertEquals("1 attempt", enCtx.resources.getQuantityString(R.plurals.filtered_attempts_count, 1, 1))
+    assertEquals("4 attempts", enCtx.resources.getQuantityString(R.plurals.filtered_attempts_count, 4, 4))
+    assertEquals("1 intento", esCtx.resources.getQuantityString(R.plurals.filtered_attempts_count, 1, 1))
+    assertEquals("4 intentos", esCtx.resources.getQuantityString(R.plurals.filtered_attempts_count, 4, 4))
   }
 
   @Test

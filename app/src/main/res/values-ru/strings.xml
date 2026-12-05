@@ -551,4 +551,76 @@
         <item quantity="many">Удалить %1$d выбранных элементов? Это действие нельзя отменить.</item>
         <item quantity="other">Удалить %1$d выбранных элементов? Это действие нельзя отменить.</item>
     </plurals>
+
+    <!-- Contact Sources, Bidirectional Deletion, Call Simulator & Grouped Filtered History -->
+    <string name="contacts_sources_btn">Источники</string>
+    <string name="contacts_sources_sheet_title">Источники и аккаунты контактов</string>
+    <string name="contacts_sources_sheet_desc">Узнайте, откуда поступили контакты, отфильтруйте список по аккаунту или выберите аккаунты для синхронизации с Android.</string>
+    <string name="contacts_source_all">Все источники</string>
+    <string name="contacts_source_phone_local">Телефон / Локально</string>
+    <string name="contacts_source_google">Google</string>
+    <string name="contacts_source_sim">SIM</string>
+    <string name="contacts_source_whatsapp">WhatsApp</string>
+    <string name="contacts_source_other">Аккаунт</string>
+    <string name="contacts_sources_filter_section">Фильтр текущего списка</string>
+    <string name="contacts_sources_sync_section">Аккаунты для синхронизации</string>
+    <string name="contacts_sources_sync_all_toggle">Синхронизировать все аккаунты устройства</string>
+    <string name="contacts_sources_apply_sync">Синхронизировать выбранные</string>
+    <string name="contacts_sources_empty">Аккаунты устройства пока не обнаружены. Предоставьте доступ к Контактам или нажмите «Синхронизировать».</string>
+    <string name="detail_source_account">Аккаунт / Источник</string>
+    <string name="msg_contact_deleted_system">Контакт удалён из HyperContacts и с устройства Android</string>
+    <string name="msg_contact_deleted_local_only">Контакт удалён локально (предоставьте право записи контактов, чтобы удалить его и в Android)</string>
+    <string name="confirm_delete_contact_system_msg">Удалить %1$s? Контакт будет удалён из HyperContacts и из системных контактов Android, чтобы не появиться снова при синхронизации.</string>
+
+    <string name="sim_dialog_title">Симулятор фильтра звонков</string>
+    <string name="sim_dialog_desc">Смоделируйте входящий вызов через реальную цепочку HyperShield, изучите каждый шаг проверки и ответ Gemini ИИ, а при желании сохраните результат в историю фильтрации.</string>
+    <string name="sim_presets_label">Быстрые сценарии</string>
+    <string name="sim_preset_intl">Международный +44</string>
+    <string name="sim_preset_hidden">Скрытый / Частный</string>
+    <string name="sim_preset_commercial">Рекламный 902</string>
+    <string name="sim_preset_spoofing">Подмена FAILED</string>
+    <string name="sim_steps_title">Пошаговая проверка</string>
+    <string name="sim_gemini_response_title">Анализ Gemini ИИ</string>
+    <string name="sim_save_to_history_btn">Сохранить в Фильтр</string>
+    <string name="sim_saved_to_history_badge">Сохранено в истории фильтрации</string>
+    <string name="sim_verdict_blocked">Заблокирован</string>
+    <string name="sim_verdict_caution">Предупреждение / Подозрительный</string>
+    <string name="sim_verdict_allowed">Разрешён</string>
+    <string name="sim_stage_whitelist">Контакты и белый список</string>
+    <string name="sim_stage_blacklist">Ручной чёрный список</string>
+    <string name="sim_stage_hidden">Защита от скрытых номеров</string>
+    <string name="sim_stage_stir">Антиспуфинг (STIR/SHAKEN)</string>
+    <string name="sim_stage_rules">Пользовательские правила</string>
+    <string name="sim_stage_international">Фильтр неизвестных международных</string>
+    <string name="sim_stage_quiet_hours">Тихие часы</string>
+    <string name="sim_stage_gemini">Оценка риска Gemini ИИ</string>
+    <string name="sim_stage_heuristic">Локальная эвристика</string>
+    <string name="sim_detail_not_matched">Нет совпадения — переход к следующему этапу</string>
+    <string name="sim_detail_disabled">Фильтр отключён в настройках</string>
+    <string name="sim_detail_gemini_fallback">Недоступно (%1$s) — используется локальная эвристика</string>
+    <string name="sim_detail_gemini_disabled">ИИ-фильтр отключён — используется локальная эвристика</string>
+    <string name="sim_detail_quiet_outside">Вне настроенных тихих часов</string>
+    <string name="msg_sim_saved_history">Смоделированный звонок сохранён в истории фильтрации</string>
+
+    <string name="filtered_tab_alerts">Угрозы</string>
+    <string name="filtered_tap_for_timeline">Нажмите, чтобы открыть полную хронологию</string>
+    <string name="filtered_sheet_title">Хронология событий</string>
+    <string name="filtered_action_blocked">Заблокирован</string>
+    <string name="filtered_action_alerted">Предупреждение / Подозрительный</string>
+    <string name="filtered_action_allowed">Разрешён</string>
+    <string name="filtered_delete_group_msg">Удалить все %1$d отфильтрованных записей для %2$s? Это действие нельзя отменить.</string>
+    <string name="filtered_source_label">Источник: %1$s</string>
+
+    <plurals name="contacts_source_count">
+        <item quantity="one">%1$d контакт</item>
+        <item quantity="few">%1$d контакта</item>
+        <item quantity="many">%1$d контактов</item>
+        <item quantity="other">%1$d контактов</item>
+    </plurals>
+    <plurals name="filtered_attempts_count">
+        <item quantity="one">%1$d попытка</item>
+        <item quantity="few">%1$d попытки</item>
+        <item quantity="many">%1$d попыток</item>
+        <item quantity="other">%1$d попыток</item>
+    </plurals>
 </resources>

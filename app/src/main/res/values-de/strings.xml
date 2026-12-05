@@ -510,4 +510,72 @@
         <item quantity="one">Möchten Sie %1$d ausgewähltes Element wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</item>
         <item quantity="other">Möchten Sie die %1$d ausgewählten Elemente wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.</item>
     </plurals>
+
+    <!-- Contact Sources, Bidirectional Deletion, Call Simulator & Grouped Filtered History -->
+    <string name="contacts_sources_btn">Quellen</string>
+    <string name="contacts_sources_sheet_title">Kontaktquellen &amp; Konten</string>
+    <string name="contacts_sources_sheet_desc">Prüfen Sie die Herkunft Ihrer Kontakte, filtern Sie die Ansicht nach Konto oder wählen Sie Konten für die Android-Synchronisierung.</string>
+    <string name="contacts_source_all">Alle Quellen</string>
+    <string name="contacts_source_phone_local">Telefon / Lokal</string>
+    <string name="contacts_source_google">Google</string>
+    <string name="contacts_source_sim">SIM</string>
+    <string name="contacts_source_whatsapp">WhatsApp</string>
+    <string name="contacts_source_other">Konto</string>
+    <string name="contacts_sources_filter_section">Aktuelle Ansicht filtern</string>
+    <string name="contacts_sources_sync_section">Konten synchronisieren</string>
+    <string name="contacts_sources_sync_all_toggle">Alle Gerätekonten synchronisieren</string>
+    <string name="contacts_sources_apply_sync">Auswahl synchronisieren</string>
+    <string name="contacts_sources_empty">Noch keine Gerätekonten erkannt. Erteilen Sie die Kontaktberechtigung oder tippen Sie auf Synchronisieren.</string>
+    <string name="detail_source_account">Konto / Quelle</string>
+    <string name="msg_contact_deleted_system">Kontakt aus HyperContacts und dem Android-Gerät gelöscht</string>
+    <string name="msg_contact_deleted_local_only">Kontakt lokal gelöscht (Schreibberechtigung für Kontakte erteilen, um auch auf Android zu löschen)</string>
+    <string name="confirm_delete_contact_system_msg">Möchten Sie %1$s wirklich löschen? Der Kontakt wird aus HyperContacts und den Android-Systemkontakten entfernt, damit er beim Synchronisieren nicht wieder erscheint.</string>
+
+    <string name="sim_dialog_title">Anruffilter-Simulator</string>
+    <string name="sim_dialog_desc">Simulieren Sie einen eingehenden Anruf über die echte HyperShield-Filterkette, prüfen Sie jede Regel sowie das Gemini-KI-Urteil und speichern Sie ihn optional im Gefiltert-Verlauf.</string>
+    <string name="sim_presets_label">Schnellszenarien</string>
+    <string name="sim_preset_intl">International +44</string>
+    <string name="sim_preset_hidden">Unterdrückt / Privat</string>
+    <string name="sim_preset_commercial">Werbung 902</string>
+    <string name="sim_preset_spoofing">Spoofing FEHLGESCHLAGEN</string>
+    <string name="sim_steps_title">Schrittweise Auswertung</string>
+    <string name="sim_gemini_response_title">Gemini-KI-Analyse</string>
+    <string name="sim_save_to_history_btn">Im Verlauf speichern</string>
+    <string name="sim_saved_to_history_badge">Im Gefiltert-Verlauf gespeichert</string>
+    <string name="sim_verdict_blocked">Blockiert</string>
+    <string name="sim_verdict_caution">Gewarnt / Verdächtig</string>
+    <string name="sim_verdict_allowed">Zugelassen</string>
+    <string name="sim_stage_whitelist">Kontakte &amp; Whitelist</string>
+    <string name="sim_stage_blacklist">Manuelle Blacklist</string>
+    <string name="sim_stage_hidden">Schutz für unterdrückte Nummern</string>
+    <string name="sim_stage_stir">Anti-Spoofing (STIR/SHAKEN)</string>
+    <string name="sim_stage_rules">Benutzerdefinierte Regeln</string>
+    <string name="sim_stage_international">Filter für unbekannte Auslandsanrufe</string>
+    <string name="sim_stage_quiet_hours">Ruhezeiten</string>
+    <string name="sim_stage_gemini">Gemini-KI-Risikobewertung</string>
+    <string name="sim_stage_heuristic">Lokale Heuristik-Reserve</string>
+    <string name="sim_detail_not_matched">Kein Treffer — weiter zur nächsten Stufe</string>
+    <string name="sim_detail_disabled">Filter in den Einstellungen deaktiviert</string>
+    <string name="sim_detail_gemini_fallback">Nicht verfügbar (%1$s) — lokale Heuristik aktiv</string>
+    <string name="sim_detail_gemini_disabled">KI-Prüfung deaktiviert — lokale Heuristik aktiv</string>
+    <string name="sim_detail_quiet_outside">Außerhalb der eingestellten Ruhezeiten</string>
+    <string name="msg_sim_saved_history">Simulierter Anruf im Gefiltert-Verlauf gespeichert</string>
+
+    <string name="filtered_tab_alerts">Warnungen</string>
+    <string name="filtered_tap_for_timeline">Tippen für den chronologischen Verlauf</string>
+    <string name="filtered_sheet_title">Chronologischer Ereignisverlauf</string>
+    <string name="filtered_action_blocked">Blockiert</string>
+    <string name="filtered_action_alerted">Gewarnt / Verdächtig</string>
+    <string name="filtered_action_allowed">Zugelassen</string>
+    <string name="filtered_delete_group_msg">Möchten Sie wirklich alle %1$d gefilterten Einträge für %2$s löschen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
+    <string name="filtered_source_label">Quelle: %1$s</string>
+
+    <plurals name="contacts_source_count">
+        <item quantity="one">%1$d Kontakt</item>
+        <item quantity="other">%1$d Kontakte</item>
+    </plurals>
+    <plurals name="filtered_attempts_count">
+        <item quantity="one">%1$d Versuch</item>
+        <item quantity="other">%1$d Versuche</item>
+    </plurals>
 </resources>

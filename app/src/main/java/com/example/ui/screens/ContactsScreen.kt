@@ -25,26 +25,36 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Contacts
+import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SimCard
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,11 +65,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.example.R
 import com.example.data.local.ContactEntity
+import com.example.data.repository.ContactSourceAccount
+import com.example.data.repository.ContactSourceCategory
 import com.example.ui.components.ContactAvatar
 import com.example.ui.components.HyperCard
 import com.example.ui.theme.HyperAmber
@@ -78,8 +91,15 @@ fun ContactsScreen(
   onSelectContact: (Long) -> Unit,
   onCallContact: (String) -> Unit,
   onSaveContact: (ContactEntity) -> Unit,
+  contactSources: List<ContactSourceAccount> = emptyList(),
+  activeSourceKey: String? = null,
+  selectedSyncAccountKeys: Set<String> = emptySet(),
+  onSelectSourceFilter: (String?) -> Unit = {},
+  onApplySyncAccounts: (Set<String>) -> Unit = {},
+  onOpenSourcesSheet: () -> Unit = {},
 ) {
   var showCreateDialog by remember { mutableStateOf(false) }
+  var showSourcesSheet by remember { mutableStateOf(false) }
 
   val favorites = remember(contacts) { contacts.filter { it.isFavorite && !it.isBlocked } }
   val grouped =
@@ -101,7 +121,7 @@ fun ContactsScreen(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Column {
+        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
           Text(
             text = stringResource(R.string.contacts_title),
             style = MaterialTheme.typography.displaySmall,
@@ -112,10 +132,29 @@ fun ContactsScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+          horizontalArrangement = Arrangement.spacedBy(4.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          IconButton(
+            onClick = {
+              onOpenSourcesSheet()
+              showSourcesSheet = true
+            },
+            modifier = Modifier.testTag("contacts_sources_button"),
+          ) {
+            Icon(
+              imageVector = Icons.Filled.FilterList,
+              contentDescription = stringResource(R.string.contacts_sources_btn),
+              tint =
+                if (activeSourceKey != null || selectedSyncAccountKeys.isNotEmpty()) HyperBlue
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+          }
           FilledTonalButton(
             onClick = onSyncDeviceContacts,
             shape = RoundedCornerShape(14.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
             modifier = Modifier.testTag("sync_contacts_button"),
           ) {
             Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -130,6 +169,33 @@ fun ContactsScreen(
               imageVector = Icons.Filled.Add,
               contentDescription = stringResource(R.string.contacts_new),
               tint = MaterialTheme.colorScheme.primary,
+            )
+          }
+        }
+      }
+    }
+
+    if (contactSources.isNotEmpty()) {
+      item {
+        LazyRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.fillMaxWidth().testTag("contacts_sources_chip_row"),
+        ) {
+          item {
+            FilterChip(
+              selected = activeSourceKey == null,
+              onClick = { onSelectSourceFilter(null) },
+              label = { Text(stringResource(R.string.contacts_source_all)) },
+              modifier = Modifier.testTag("source_chip_all"),
+            )
+          }
+          items(contactSources, key = { it.accountKey }) { source ->
+            val label = formatContactSourceLabel(source)
+            FilterChip(
+              selected = activeSourceKey == source.accountKey,
+              onClick = { onSelectSourceFilter(source.accountKey) },
+              label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+              modifier = Modifier.testTag("source_chip_${source.accountKey}"),
             )
           }
         }
@@ -337,6 +403,221 @@ fun ContactsScreen(
         showCreateDialog = false
       },
     )
+  }
+
+  if (showSourcesSheet) {
+    ContactSourcesSheet(
+      sources = contactSources,
+      activeSourceKey = activeSourceKey,
+      selectedSyncAccountKeys = selectedSyncAccountKeys,
+      onSelectSourceFilter = { key ->
+        onSelectSourceFilter(key)
+        showSourcesSheet = false
+      },
+      onApplySyncAccounts = { keys ->
+        onApplySyncAccounts(keys)
+        showSourcesSheet = false
+      },
+      onDismiss = { showSourcesSheet = false },
+    )
+  }
+}
+
+@Composable
+internal fun formatContactSourceLabel(source: ContactSourceAccount): String {
+  val categoryLabel =
+    when (source.category) {
+      ContactSourceCategory.GOOGLE -> stringResource(R.string.contacts_source_google)
+      ContactSourceCategory.WHATSAPP -> stringResource(R.string.contacts_source_whatsapp)
+      ContactSourceCategory.SIM -> stringResource(R.string.contacts_source_sim)
+      ContactSourceCategory.PHONE_LOCAL -> stringResource(R.string.contacts_source_phone_local)
+      ContactSourceCategory.OTHER -> stringResource(R.string.contacts_source_other)
+    }
+  return if (!source.accountName.isNullOrBlank() && source.category != ContactSourceCategory.PHONE_LOCAL) {
+    stringResource(R.string.contacts_source_badge_format, categoryLabel, source.accountName)
+  } else {
+    categoryLabel
+  }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ContactSourcesSheet(
+  sources: List<ContactSourceAccount>,
+  activeSourceKey: String?,
+  selectedSyncAccountKeys: Set<String>,
+  onSelectSourceFilter: (String?) -> Unit,
+  onApplySyncAccounts: (Set<String>) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  var syncAll by remember(selectedSyncAccountKeys) { mutableStateOf(selectedSyncAccountKeys.isEmpty()) }
+  var draftSyncKeys by remember(selectedSyncAccountKeys, sources) {
+    mutableStateOf(
+      if (selectedSyncAccountKeys.isEmpty()) sources.map { it.accountKey }.toSet()
+      else selectedSyncAccountKeys
+    )
+  }
+
+  ModalBottomSheet(
+    onDismissRequest = onDismiss,
+    sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    containerColor = MaterialTheme.colorScheme.surface,
+    modifier = Modifier.testTag("contact_sources_sheet"),
+  ) {
+    Column(
+      modifier =
+        Modifier.fillMaxWidth()
+          .padding(horizontal = 20.dp)
+          .padding(bottom = 28.dp)
+          .heightIn(max = 520.dp)
+          .verticalScroll(rememberScrollState()),
+      verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+      Text(
+        text = stringResource(R.string.contacts_sources_sheet_title),
+        style = MaterialTheme.typography.titleLarge,
+        fontWeight = FontWeight.Bold,
+      )
+      Text(
+        text = stringResource(R.string.contacts_sources_sheet_desc),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+
+      if (sources.isEmpty()) {
+        Text(
+          text = stringResource(R.string.contacts_sources_empty),
+          style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+      } else {
+        Text(
+          text = stringResource(R.string.contacts_sources_filter_section),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.primary,
+        )
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          item {
+            FilterChip(
+              selected = activeSourceKey == null,
+              onClick = { onSelectSourceFilter(null) },
+              label = { Text(stringResource(R.string.contacts_source_all)) },
+              modifier = Modifier.testTag("sheet_filter_all"),
+            )
+          }
+          items(sources, key = { "sheet_${it.accountKey}" }) { source ->
+            FilterChip(
+              selected = activeSourceKey == source.accountKey,
+              onClick = { onSelectSourceFilter(source.accountKey) },
+              label = { Text(formatContactSourceLabel(source), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+              modifier = Modifier.testTag("sheet_filter_${source.accountKey}"),
+            )
+          }
+        }
+
+        HorizontalDivider()
+
+        Text(
+          text = stringResource(R.string.contacts_sources_sync_section),
+          style = MaterialTheme.typography.labelLarge,
+          color = MaterialTheme.colorScheme.primary,
+        )
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = stringResource(R.string.contacts_sources_sync_all_toggle),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+          )
+          Switch(
+            checked = syncAll,
+            onCheckedChange = { all ->
+              syncAll = all
+              if (all) {
+                draftSyncKeys = sources.map { it.accountKey }.toSet()
+              }
+            },
+            modifier = Modifier.testTag("sources_sync_all_switch"),
+          )
+        }
+
+        sources.forEach { source ->
+          val checked = syncAll || source.accountKey in draftSyncKeys
+          val icon =
+            when (source.category) {
+              ContactSourceCategory.SIM -> Icons.Filled.SimCard
+              ContactSourceCategory.PHONE_LOCAL -> Icons.Filled.PhoneAndroid
+              else -> Icons.Filled.AccountCircle
+            }
+          Row(
+            modifier =
+              Modifier.fillMaxWidth()
+                .clickable {
+                  syncAll = false
+                  draftSyncKeys =
+                    if (source.accountKey in draftSyncKeys) draftSyncKeys - source.accountKey
+                    else draftSyncKeys + source.accountKey
+                }
+                .padding(vertical = 4.dp)
+                .testTag("source_sync_row_${source.accountKey}"),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Icon(
+              imageVector = icon,
+              contentDescription = null,
+              tint = HyperBlue,
+              modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = formatContactSourceLabel(source),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+              Text(
+                text =
+                  pluralStringResource(
+                    R.plurals.contacts_source_count,
+                    source.contactCount,
+                    source.contactCount,
+                  ),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            Checkbox(
+              checked = checked,
+              onCheckedChange = { isChecked ->
+                syncAll = false
+                draftSyncKeys =
+                  if (isChecked) draftSyncKeys + source.accountKey
+                  else draftSyncKeys - source.accountKey
+              },
+            )
+          }
+        }
+
+        Spacer(Modifier.height(4.dp))
+        Button(
+          onClick = {
+            val keysToApply = if (syncAll || draftSyncKeys.size >= sources.size) emptySet() else draftSyncKeys
+            onApplySyncAccounts(keysToApply)
+          },
+          enabled = syncAll || draftSyncKeys.isNotEmpty(),
+          shape = RoundedCornerShape(14.dp),
+          modifier = Modifier.fillMaxWidth().testTag("sources_apply_sync_button"),
+        ) {
+          Icon(Icons.Filled.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(stringResource(R.string.contacts_sources_apply_sync))
+        }
+      }
+    }
   }
 }
 

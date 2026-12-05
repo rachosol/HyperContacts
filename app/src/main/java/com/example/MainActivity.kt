@@ -185,6 +185,8 @@ fun HyperContactsRoot(
 
   val contacts by viewModel.contacts.collectAsStateWithLifecycle()
   val filteredContacts by viewModel.filteredContacts.collectAsStateWithLifecycle()
+  val contactSources by viewModel.contactSources.collectAsStateWithLifecycle()
+  val activeContactSourceKey by viewModel.activeContactSourceKey.collectAsStateWithLifecycle()
   val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
   val filteredLogs by viewModel.filteredLogs.collectAsStateWithLifecycle()
   val logFilter by viewModel.logFilter.collectAsStateWithLifecycle()
@@ -455,6 +457,7 @@ fun HyperContactsRoot(
                 onReportSpam = { num -> viewModel.reportNumberAsSpam(num) },
                 onDeleteLog = viewModel::deleteCallLog,
                 onDeleteReputation = viewModel::deleteReputation,
+                onDeleteGroupLogs = viewModel::deleteCallLogs,
               )
             }
 
@@ -491,6 +494,12 @@ fun HyperContactsRoot(
                   viewModel.launchDialerOrCall(num, hasCallPerm)
                 },
                 onSaveContact = viewModel::saveContact,
+                contactSources = contactSources,
+                activeSourceKey = activeContactSourceKey,
+                selectedSyncAccountKeys = privacySettings.selectedContactSyncAccounts,
+                onSelectSourceFilter = viewModel::setActiveContactSourceFilter,
+                onApplySyncAccounts = viewModel::updateSelectedSyncAccountsAndSync,
+                onOpenSourcesSheet = viewModel::refreshContactSources,
               )
             }
 
@@ -545,6 +554,7 @@ fun HyperContactsRoot(
                 onTestAiScreening = viewModel::testAiCallScreening,
                 onClearAiDiagnostic = viewModel::clearAiDiagnosticState,
                 onOpenFilteredHistory = { navigateToTab(ROUTE_FILTERED_HISTORY) },
+                onSaveSimulatedCall = viewModel::saveSimulatedCallToHistory,
               )
             }
 

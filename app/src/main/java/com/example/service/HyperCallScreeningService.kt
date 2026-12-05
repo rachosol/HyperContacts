@@ -9,6 +9,7 @@ import android.os.Build
 import android.telecom.Call
 import android.telecom.CallScreeningService
 import android.telecom.Connection
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.example.HyperContactsApp
@@ -18,16 +19,19 @@ import com.example.data.local.CallDirection
 import com.example.data.local.CallLogEntity
 import com.example.data.local.RiskLevel
 import com.example.data.local.StirShakenStatus
+import com.example.data.repository.HyperContactsRepository
 import com.example.data.repository.ScreeningVerdict
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 data class SuspiciousCallAlert(
   val phoneNumber: String,
@@ -94,114 +98,18 @@ class HyperCallScreeningService : CallScreeningService() {
     val repository = app.repository
 
     serviceScope.launch {
-      val verdict =
-        try {
-          repository.evaluateIncomingCall(
-            phoneNumber = rawNumber,
-            stirShakenStatus = stirStatus,
-            cnapDisplayName = cnapDisplay,
-          )
-        } catch (ce: CancellationException) {
-          throw ce
-        } catch (_: Exception) {
-          ScreeningVerdict.Allow(
-            matchedContact = null,
-            reason = getString(R.string.ai_reason_low_default),
-            riskLevel = RiskLevel.SAFE,
-            source = "FALLBACK_ALLOW",
-          )
-        }
-
-      when (verdict) {
-        is ScreeningVerdict.Block -> {
-          respondToCall(
-            callDetails,
-            CallResponse.Builder()
-              .setDisallowCall(true)
-              .setRejectCall(true)
-              .setSilenceCall(true)
-              .setSkipCallLog(false)
-              .setSkipNotification(true)
-              .build(),
-          )
-          repository.logCall(
-            CallLogEntity(
-              phoneNumber = rawNumber,
-              contactName = null,
-              direction = CallDirection.BLOCKED,
-              cnapLabel = verdict.cnapLabel,
-              countryRegion = verdict.countryRegion,
-              classificationSource = verdict.source,
-              screeningReason = verdict.reason,
-              stirShakenStatus = stirStatus,
-              riskLevel = RiskLevel.HIGH,
-              blockReason = verdict.reason,
-            )
-          )
-        }
-        is ScreeningVerdict.WarnMedium -> {
-          respondToCall(
-            callDetails,
-            CallResponse.Builder()
-              .setDisallowCall(false)
-              .setRejectCall(false)
-              .setSilenceCall(false)
-              .setSkipCallLog(false)
-              .setSkipNotification(false)
-              .build(),
-          )
-          val alert =
-            SuspiciousCallAlert(
-              phoneNumber = rawNumber,
-              cnapLabel = verdict.cnapLabel,
-              countryRegion = verdict.countryRegion,
-              reason = verdict.reason,
-              source = verdict.source,
-              stirShakenStatus = stirStatus,
-            )
+      handleIncomingCallScreening(
+        repository = repository,
+        rawNumber = rawNumber,
+        stirStatus = stirStatus,
+        cnapDisplay = cnapDisplay,
+        fallbackAllowReason = getString(R.string.ai_reason_low_default),
+        onPostSuspiciousAlert = { alert ->
           ScreeningEventBus.postSuspiciousAlert(alert)
           postSuspiciousHeadsUpNotification(alert)
-          repository.logCall(
-            CallLogEntity(
-              phoneNumber = rawNumber,
-              contactName = verdict.cnapLabel,
-              direction = CallDirection.SCREENED_CAUTION,
-              cnapLabel = verdict.cnapLabel,
-              countryRegion = verdict.countryRegion,
-              classificationSource = verdict.source,
-              screeningReason = verdict.reason,
-              stirShakenStatus = stirStatus,
-              riskLevel = RiskLevel.CAUTION,
-            )
-          )
-        }
-        is ScreeningVerdict.Allow -> {
-          respondToCall(
-            callDetails,
-            CallResponse.Builder()
-              .setDisallowCall(false)
-              .setRejectCall(false)
-              .setSilenceCall(false)
-              .build(),
-          )
-          val logDirection =
-            if (verdict.matchedContact != null) CallDirection.INCOMING
-            else CallDirection.SCREENED_ALLOWED
-          repository.logCall(
-            CallLogEntity(
-              phoneNumber = rawNumber,
-              contactName = verdict.matchedContact?.name ?: verdict.cnapLabel,
-              direction = logDirection,
-              cnapLabel = verdict.cnapLabel,
-              countryRegion = verdict.countryRegion,
-              classificationSource = verdict.source,
-              screeningReason = verdict.reason,
-              stirShakenStatus = stirStatus,
-              riskLevel = RiskLevel.SAFE,
-            )
-          )
-        }
-      }
+        },
+        onRespond = { response -> respondToCall(callDetails, response) },
+      )
     }
   }
 
@@ -257,11 +165,99 @@ class HyperCallScreeningService : CallScreeningService() {
   }
 
   companion object {
+    private const val TAG = "HyperCallScreening"
     const val EXTRA_OPEN_FILTERED_HISTORY = "extra_open_filtered_history"
     const val NOTIFICATION_ID_SUSPICIOUS_ALERT = 301
 
     internal fun shouldSkipCallScreening(callDirection: Int): Boolean =
       callDirection == Call.Details.DIRECTION_OUTGOING ||
         callDirection != Call.Details.DIRECTION_INCOMING
+
+    internal suspend fun handleIncomingCallScreening(
+      repository: HyperContactsRepository,
+      rawNumber: String,
+      stirStatus: StirShakenStatus,
+      cnapDisplay: String?,
+      fallbackAllowReason: String,
+      eventTimestamp: Long = System.currentTimeMillis(),
+      onPostSuspiciousAlert: (SuspiciousCallAlert) -> Unit,
+      onRespond: (CallResponse) -> Unit,
+    ): ScreeningVerdict {
+      val verdict =
+        try {
+          repository.evaluateIncomingCall(
+            phoneNumber = rawNumber,
+            stirShakenStatus = stirStatus,
+            cnapDisplayName = cnapDisplay,
+          )
+        } catch (ce: CancellationException) {
+          throw ce
+        } catch (e: Exception) {
+          Log.e(TAG, "Call screening evaluation failed; allowing call as fallback", e)
+          ScreeningVerdict.Allow(
+            matchedContact = null,
+            reason = fallbackAllowReason,
+            riskLevel = RiskLevel.SAFE,
+            source = "FALLBACK_ALLOW",
+          )
+        }
+
+      // Persist the screening result atomically BEFORE calling respondToCall,
+      // because Android/HyperOS may unbind and destroy CallScreeningService right after respondToCall.
+      withContext(NonCancellable) {
+        runCatching {
+            repository.persistScreeningVerdict(
+              phoneNumber = rawNumber,
+              stirShakenStatus = stirStatus,
+              verdict = verdict,
+              timestamp = eventTimestamp,
+            )
+          }
+          .onFailure { err ->
+            Log.e(TAG, "Failed to persist call screening log before respondToCall", err)
+          }
+      }
+
+      val response =
+        when (verdict) {
+          is ScreeningVerdict.Block ->
+            CallResponse.Builder()
+              .setDisallowCall(true)
+              .setRejectCall(true)
+              .setSilenceCall(true)
+              .setSkipCallLog(false)
+              .setSkipNotification(true)
+              .build()
+          is ScreeningVerdict.WarnMedium -> {
+            val alert =
+              SuspiciousCallAlert(
+                phoneNumber = rawNumber,
+                cnapLabel = verdict.cnapLabel,
+                countryRegion = verdict.countryRegion,
+                reason = verdict.reason,
+                source = verdict.source,
+                stirShakenStatus = stirStatus,
+                timestamp = eventTimestamp,
+              )
+            onPostSuspiciousAlert(alert)
+            CallResponse.Builder()
+              .setDisallowCall(false)
+              .setRejectCall(false)
+              .setSilenceCall(false)
+              .setSkipCallLog(false)
+              .setSkipNotification(false)
+              .build()
+          }
+          is ScreeningVerdict.Allow ->
+            CallResponse.Builder()
+              .setDisallowCall(false)
+              .setRejectCall(false)
+              .setSilenceCall(false)
+              .build()
+        }
+
+      onRespond(response)
+      return verdict
+    }
   }
 }

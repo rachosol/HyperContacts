@@ -537,4 +537,73 @@
         <item quantity="one">Are you sure you want to delete %1$d selected item? This action cannot be undone.</item>
         <item quantity="other">Are you sure you want to delete the %1$d selected items? This action cannot be undone.</item>
     </plurals>
+
+    <!-- Contact Sources, Bidirectional Deletion, Call Simulator & Grouped Filtered History -->
+    <string name="contacts_sources_btn">Sources</string>
+    <string name="contacts_sources_sheet_title">Contact sources &amp; accounts</string>
+    <string name="contacts_sources_sheet_desc">See where your contacts come from, filter the list by account, or pick which accounts to include when syncing with Android.</string>
+    <string name="contacts_source_all">All sources</string>
+    <string name="contacts_source_phone_local">Phone / Local</string>
+    <string name="contacts_source_google">Google</string>
+    <string name="contacts_source_sim">SIM</string>
+    <string name="contacts_source_whatsapp">WhatsApp</string>
+    <string name="contacts_source_other">Account</string>
+    <string name="contacts_sources_filter_section">Filter current view</string>
+    <string name="contacts_sources_sync_section">Accounts to sync</string>
+    <string name="contacts_sources_sync_all_toggle">Sync all device accounts</string>
+    <string name="contacts_sources_apply_sync">Sync selected</string>
+    <string name="contacts_sources_empty">No device accounts detected yet. Grant Contacts permission or tap Sync.</string>
+    <string name="contacts_source_badge_format" translatable="false">%1$s · %2$s</string>
+    <string name="detail_source_account">Account / Source</string>
+    <string name="msg_contact_deleted_system">Contact deleted from HyperContacts and your Android device</string>
+    <string name="msg_contact_deleted_local_only">Contact deleted locally (grant Write Contacts permission to delete from Android too)</string>
+    <string name="confirm_delete_contact_system_msg">Are you sure you want to delete %1$s? It will be removed from both HyperContacts and your Android system contacts so it does not reappear on sync.</string>
+
+    <string name="sim_dialog_title">Incoming call filter simulator</string>
+    <string name="sim_dialog_desc">Simulate an incoming call through the exact HyperShield screening chain, inspect every evaluated rule and Gemini AI verdict, and optionally save it to Filtered history.</string>
+    <string name="sim_presets_label">Quick test scenarios</string>
+    <string name="sim_preset_intl">International +44</string>
+    <string name="sim_preset_hidden">Hidden / Private</string>
+    <string name="sim_preset_commercial">Commercial 902</string>
+    <string name="sim_preset_spoofing">Spoofing FAILED</string>
+    <string name="sim_steps_title">Screening pipeline trace</string>
+    <string name="sim_gemini_response_title">Gemini AI analysis</string>
+    <string name="sim_save_to_history_btn">Save to Filtered history</string>
+    <string name="sim_saved_to_history_badge">Saved to Filtered history</string>
+    <string name="sim_verdict_blocked">Blocked</string>
+    <string name="sim_verdict_caution">Alerted / Suspicious</string>
+    <string name="sim_verdict_allowed">Allowed</string>
+    <string name="sim_stage_whitelist">Agenda &amp; Whitelist</string>
+    <string name="sim_stage_blacklist">Manual Blacklist</string>
+    <string name="sim_stage_hidden">Hidden number shield</string>
+    <string name="sim_stage_stir">Anti-spoofing (STIR/SHAKEN)</string>
+    <string name="sim_stage_rules">Custom prefix &amp; number rules</string>
+    <string name="sim_stage_international">International unknown filter</string>
+    <string name="sim_stage_quiet_hours">Quiet hours</string>
+    <string name="sim_stage_gemini">Gemini AI risk evaluation</string>
+    <string name="sim_stage_heuristic">Local heuristic fallback</string>
+    <string name="sim_detail_not_matched">No match — passed to next stage</string>
+    <string name="sim_detail_disabled">Filter disabled in Settings</string>
+    <string name="sim_detail_gemini_fallback">Unavailable (%1$s) — using local heuristic</string>
+    <string name="sim_detail_gemini_disabled">AI screening disabled — using local heuristic</string>
+    <string name="sim_detail_quiet_outside">Outside configured quiet hours window</string>
+    <string name="msg_sim_saved_history">Simulated call saved to Filtered history</string>
+
+    <string name="filtered_tab_alerts">Alerts</string>
+    <string name="filtered_tap_for_timeline">Tap to view chronological event history</string>
+    <string name="filtered_sheet_title">Chronological screening timeline</string>
+    <string name="filtered_action_blocked">Blocked</string>
+    <string name="filtered_action_alerted">Alerted / Suspicious</string>
+    <string name="filtered_action_allowed">Allowed</string>
+    <string name="filtered_delete_group_msg">Are you sure you want to delete all %1$d filtered records for %2$s? This action cannot be undone.</string>
+    <string name="filtered_source_label">Source: %1$s</string>
+
+    <plurals name="contacts_source_count">
+        <item quantity="one">%1$d contact</item>
+        <item quantity="other">%1$d contacts</item>
+    </plurals>
+    <plurals name="filtered_attempts_count">
+        <item quantity="one">%1$d attempt</item>
+        <item quantity="other">%1$d attempts</item>
+    </plurals>
 </resources>

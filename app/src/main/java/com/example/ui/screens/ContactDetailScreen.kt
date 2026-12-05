@@ -303,6 +303,45 @@ fun ContactDetailScreen(
           )
           Text(text = contact.notes, style = MaterialTheme.typography.bodyMedium)
         }
+        val sourceCategoryLabel =
+          when (
+            com.example.data.repository.ContactSourceAccount.classifyCategory(
+              contact.accountType,
+              contact.accountName,
+            )
+          ) {
+            com.example.data.repository.ContactSourceCategory.GOOGLE ->
+              stringResource(R.string.contacts_source_google)
+            com.example.data.repository.ContactSourceCategory.WHATSAPP ->
+              stringResource(R.string.contacts_source_whatsapp)
+            com.example.data.repository.ContactSourceCategory.SIM ->
+              stringResource(R.string.contacts_source_sim)
+            com.example.data.repository.ContactSourceCategory.PHONE_LOCAL ->
+              stringResource(R.string.contacts_source_phone_local)
+            com.example.data.repository.ContactSourceCategory.OTHER ->
+              stringResource(R.string.contacts_source_other)
+          }
+        val sourceDisplay =
+          if (!contact.accountName.isNullOrBlank()) {
+            stringResource(
+              R.string.contacts_source_badge_format,
+              sourceCategoryLabel,
+              contact.accountName,
+            )
+          } else {
+            sourceCategoryLabel
+          }
+        Spacer(Modifier.height(8.dp))
+        Text(
+          text = stringResource(R.string.detail_source_account),
+          style = MaterialTheme.typography.labelSmall,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+          text = sourceDisplay,
+          style = MaterialTheme.typography.bodyMedium,
+          modifier = Modifier.testTag("detail_contact_source"),
+        )
       }
     }
 
@@ -437,7 +476,7 @@ fun ContactDetailScreen(
   if (showDeleteConfirm) {
     ConfirmDeleteDialog(
       title = stringResource(R.string.confirm_delete_title),
-      message = stringResource(R.string.confirm_delete_contact_msg, contact.name),
+      message = stringResource(R.string.confirm_delete_contact_system_msg, contact.name),
       onConfirm = {
         showDeleteConfirm = false
         onDelete(contact.id)

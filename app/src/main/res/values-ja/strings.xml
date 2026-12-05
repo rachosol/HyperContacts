@@ -499,4 +499,70 @@
     <plurals name="confirm_delete_multiple_msg">
         <item quantity="other">選択した %1$d 件を削除してもよろしいですか？この操作は元に戻せません。</item>
     </plurals>
+
+    <!-- Contact Sources, Bidirectional Deletion, Call Simulator & Grouped Filtered History -->
+    <string name="contacts_sources_btn">ソース</string>
+    <string name="contacts_sources_sheet_title">連絡先のソースとアカウント</string>
+    <string name="contacts_sources_sheet_desc">連絡先の保存元を確認し、アカウントごとに絞り込んだり、Android と同期するアカウントを選択できます。</string>
+    <string name="contacts_source_all">すべてのソース</string>
+    <string name="contacts_source_phone_local">本体 / ローカル</string>
+    <string name="contacts_source_google">Google</string>
+    <string name="contacts_source_sim">SIM</string>
+    <string name="contacts_source_whatsapp">WhatsApp</string>
+    <string name="contacts_source_other">アカウント</string>
+    <string name="contacts_sources_filter_section">現在の表示を絞り込む</string>
+    <string name="contacts_sources_sync_section">同期するアカウント</string>
+    <string name="contacts_sources_sync_all_toggle">端末のすべてのアカウントを同期</string>
+    <string name="contacts_sources_apply_sync">選択したアカウントを同期</string>
+    <string name="contacts_sources_empty">端末アカウントがまだ検出されていません。連絡先権限を許可するか同期をタップしてください。</string>
+    <string name="detail_source_account">アカウント / ソース</string>
+    <string name="msg_contact_deleted_system">HyperContacts と Android 端末から連絡先を削除しました</string>
+    <string name="msg_contact_deleted_local_only">ローカルのみ削除しました（Android からも削除するには連絡先書き込み権限を許可してください）</string>
+    <string name="confirm_delete_contact_system_msg">%1$s を削除してもよろしいですか？同期時に再表示されないよう、HyperContacts と Android システム連絡先の両方から削除されます。</string>
+
+    <string name="sim_dialog_title">着信フィルターシミュレーター</string>
+    <string name="sim_dialog_desc">実際の HyperShield 判定パイプラインで着信をシミュレートし、各ルールや Gemini AI の結果を確認してフィルター履歴に保存できます。</string>
+    <string name="sim_presets_label">クイックテストシナリオ</string>
+    <string name="sim_preset_intl">国際電話 +44</string>
+    <string name="sim_preset_hidden">非通知 / プライベート</string>
+    <string name="sim_preset_commercial">営業電話 902</string>
+    <string name="sim_preset_spoofing">なりすまし FAILED</string>
+    <string name="sim_steps_title">ステップ別判定トレース</string>
+    <string name="sim_gemini_response_title">Gemini AI 分析</string>
+    <string name="sim_save_to_history_btn">フィルター履歴に保存</string>
+    <string name="sim_saved_to_history_badge">フィルター履歴に保存済み</string>
+    <string name="sim_verdict_blocked">ブロック</string>
+    <string name="sim_verdict_caution">警告 / 不審</string>
+    <string name="sim_verdict_allowed">許可</string>
+    <string name="sim_stage_whitelist">連絡先とホワイトリスト</string>
+    <string name="sim_stage_blacklist">手動ブラックリスト</string>
+    <string name="sim_stage_hidden">非通知シールド</string>
+    <string name="sim_stage_stir">なりすまし対策 (STIR/SHAKEN)</string>
+    <string name="sim_stage_rules">カスタムルール</string>
+    <string name="sim_stage_international">不明な国際電話フィルター</string>
+    <string name="sim_stage_quiet_hours">おやすみ時間</string>
+    <string name="sim_stage_gemini">Gemini AI リスク評価</string>
+    <string name="sim_stage_heuristic">ローカルヒューリスティック</string>
+    <string name="sim_detail_not_matched">該当なし — 次のステージへ</string>
+    <string name="sim_detail_disabled">設定で無効になっています</string>
+    <string name="sim_detail_gemini_fallback">利用不可 (%1$s) — ローカル判定を使用</string>
+    <string name="sim_detail_gemini_disabled">AI フィルター無効 — ローカル判定を使用</string>
+    <string name="sim_detail_quiet_outside">設定されたおやすみ時間外です</string>
+    <string name="msg_sim_saved_history">シミュレーション結果をフィルター履歴に保存しました</string>
+
+    <string name="filtered_tab_alerts">警告とブロック</string>
+    <string name="filtered_tap_for_timeline">タップして時系列の履歴を表示</string>
+    <string name="filtered_sheet_title">時系列イベント履歴</string>
+    <string name="filtered_action_blocked">ブロック</string>
+    <string name="filtered_action_alerted">警告 / 不審</string>
+    <string name="filtered_action_allowed">許可</string>
+    <string name="filtered_delete_group_msg">%2$s のフィルター履歴 %1$d 件をすべて削除してもよろしいですか？この操作は元に戻せません。</string>
+    <string name="filtered_source_label">判定元: %1$s</string>
+
+    <plurals name="contacts_source_count">
+        <item quantity="other">%1$d 件の連絡先</item>
+    </plurals>
+    <plurals name="filtered_attempts_count">
+        <item quantity="other">%1$d 回</item>
+    </plurals>
 </resources>

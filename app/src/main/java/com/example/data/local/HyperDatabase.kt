@@ -6,6 +6,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverter
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 class HyperTypeConverters {
   @TypeConverter fun fromCallDirection(value: CallDirection): String = value.name
@@ -43,7 +45,7 @@ class HyperTypeConverters {
     SmartBlockRuleEntity::class,
     SpamReputationEntity::class,
   ],
-  version = 2,
+  version = 3,
   exportSchema = false,
 )
 @TypeConverters(HyperTypeConverters::class)
@@ -61,6 +63,14 @@ abstract class HyperDatabase : RoomDatabase() {
   companion object {
     @Volatile private var INSTANCE: HyperDatabase? = null
 
+    val MIGRATION_2_3 =
+      object : Migration(2, 3) {
+        override fun migrate(db: SupportSQLiteDatabase) {
+          db.execSQL("ALTER TABLE contacts ADD COLUMN accountName TEXT")
+          db.execSQL("ALTER TABLE contacts ADD COLUMN accountType TEXT")
+        }
+      }
+
     @Suppress("DEPRECATION")
     fun getInstance(context: Context): HyperDatabase {
       return INSTANCE
@@ -71,6 +81,7 @@ abstract class HyperDatabase : RoomDatabase() {
                 HyperDatabase::class.java,
                 "hypercontacts_db",
               )
+              .addMigrations(MIGRATION_2_3)
               .fallbackToDestructiveMigration()
               .build()
               .also { INSTANCE = it }

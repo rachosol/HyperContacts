@@ -499,4 +499,70 @@
     <plurals name="confirm_delete_multiple_msg">
         <item quantity="other">确定要删除选中的 %1$d 项吗？此操作无法撤销。</item>
     </plurals>
+
+    <!-- Contact Sources, Bidirectional Deletion, Call Simulator & Grouped Filtered History -->
+    <string name="contacts_sources_btn">来源</string>
+    <string name="contacts_sources_sheet_title">联系人来源与账户</string>
+    <string name="contacts_sources_sheet_desc">查看联系人来源，按账户筛选列表，或选择与 Android 同步时包含的账户。</string>
+    <string name="contacts_source_all">所有来源</string>
+    <string name="contacts_source_phone_local">本机 / 本地</string>
+    <string name="contacts_source_google">Google</string>
+    <string name="contacts_source_sim">SIM 卡</string>
+    <string name="contacts_source_whatsapp">WhatsApp</string>
+    <string name="contacts_source_other">账户</string>
+    <string name="contacts_sources_filter_section">筛选当前视图</string>
+    <string name="contacts_sources_sync_section">要同步的账户</string>
+    <string name="contacts_sources_sync_all_toggle">同步设备上的所有账户</string>
+    <string name="contacts_sources_apply_sync">同步所选账户</string>
+    <string name="contacts_sources_empty">尚未检测到设备账户。请授予联系人权限或点击同步。</string>
+    <string name="detail_source_account">账户 / 来源</string>
+    <string name="msg_contact_deleted_system">已从 HyperContacts 和 Android 设备删除联系人</string>
+    <string name="msg_contact_deleted_local_only">仅从本地删除（授予写入联系人权限以同时从 Android 删除）</string>
+    <string name="confirm_delete_contact_system_msg">确定要删除 %1$s 吗？系统将同时从 HyperContacts 和 Android 系统通讯录中删除，防止同步后再次出现。</string>
+
+    <string name="sim_dialog_title">来电过滤模拟器</string>
+    <string name="sim_dialog_desc">通过真实 HyperShield 拦截流程模拟来电，逐步查看每条规则与 Gemini AI 判定结果，并可选择保存到已过滤记录。</string>
+    <string name="sim_presets_label">快捷测试场景</string>
+    <string name="sim_preset_intl">国际号码 +44</string>
+    <string name="sim_preset_hidden">隐藏 / 私人号码</string>
+    <string name="sim_preset_commercial">商业营销 902</string>
+    <string name="sim_preset_spoofing">伪造来电失败</string>
+    <string name="sim_steps_title">分步检测追踪</string>
+    <string name="sim_gemini_response_title">Gemini AI 分析</string>
+    <string name="sim_save_to_history_btn">保存到已过滤记录</string>
+    <string name="sim_saved_to_history_badge">已保存到已过滤记录</string>
+    <string name="sim_verdict_blocked">已拦截</string>
+    <string name="sim_verdict_caution">预警 / 可疑</string>
+    <string name="sim_verdict_allowed">已放行</string>
+    <string name="sim_stage_whitelist">通讯录与白名单</string>
+    <string name="sim_stage_blacklist">手动黑名单</string>
+    <string name="sim_stage_hidden">隐藏号码防护</string>
+    <string name="sim_stage_stir">防伪造验证 (STIR/SHAKEN)</string>
+    <string name="sim_stage_rules">自定义前缀与号码规则</string>
+    <string name="sim_stage_international">陌生国际来电过滤</string>
+    <string name="sim_stage_quiet_hours">勿扰时段</string>
+    <string name="sim_stage_gemini">Gemini AI 风险评估</string>
+    <string name="sim_stage_heuristic">本地启发式兜底</string>
+    <string name="sim_detail_not_matched">未命中 — 进入下一阶段</string>
+    <string name="sim_detail_disabled">已在设置中关闭此过滤项</string>
+    <string name="sim_detail_gemini_fallback">不可用 (%1$s) — 使用本地启发式规则</string>
+    <string name="sim_detail_gemini_disabled">AI 过滤已关闭 — 使用本地启发式规则</string>
+    <string name="sim_detail_quiet_outside">不在设定的勿扰时段内</string>
+    <string name="msg_sim_saved_history">模拟来电已保存到已过滤记录</string>
+
+    <string name="filtered_tab_alerts">预警与拦截</string>
+    <string name="filtered_tap_for_timeline">点击查看完整时间线记录</string>
+    <string name="filtered_sheet_title">按时间顺序查看记录</string>
+    <string name="filtered_action_blocked">已拦截</string>
+    <string name="filtered_action_alerted">预警 / 可疑</string>
+    <string name="filtered_action_allowed">已放行</string>
+    <string name="filtered_delete_group_msg">确定要删除 %2$s 的全部 %1$d 条过滤记录吗？此操作无法撤销。</string>
+    <string name="filtered_source_label">来源：%1$s</string>
+
+    <plurals name="contacts_source_count">
+        <item quantity="other">%1$d 位联系人</item>
+    </plurals>
+    <plurals name="filtered_attempts_count">
+        <item quantity="other">%1$d 次尝试</item>
+    </plurals>
 </resources>

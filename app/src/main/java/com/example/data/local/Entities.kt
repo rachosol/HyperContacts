@@ -19,6 +19,8 @@ data class ContactEntity(
   val isVipBypassDnd: Boolean = false,
   val autoRecord: Boolean = false,
   val isBlocked: Boolean = false,
+  val accountName: String? = null,
+  val accountType: String? = null,
   val createdAt: Long = System.currentTimeMillis(),
   val updatedAt: Long = System.currentTimeMillis(),
 )

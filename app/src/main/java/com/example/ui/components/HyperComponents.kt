@@ -9,18 +9,23 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Block
@@ -32,10 +37,12 @@ import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -56,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -64,10 +72,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import com.example.R
 import com.example.data.local.ContactEntity
 import com.example.data.local.StirShakenStatus
+import com.example.data.repository.ScreeningStepOutcome
 import com.example.data.repository.ScreeningVerdict
 import com.example.service.SuspiciousCallAlert
 import com.example.ui.AiDiagnosticUiState
@@ -446,11 +456,13 @@ fun SuspiciousCallAlertDialog(
   )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AiDiagnosticTestDialog(
   diagnosticState: AiDiagnosticUiState,
   onDismiss: () -> Unit,
   onRunEvaluation: (String, String?, StirShakenStatus) -> Unit,
+  onSaveToHistory: () -> Unit = {},
 ) {
   var number by remember { mutableStateOf("+34 902 104 820") }
   var cnap by remember { mutableStateOf("Ofertas Fibra Telecom") }
@@ -458,16 +470,76 @@ fun AiDiagnosticTestDialog(
 
   AlertDialog(
     onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+    modifier =
+      Modifier.fillMaxWidth()
+        .padding(horizontal = 20.dp)
+        .testTag("ai_simulator_dialog"),
     icon = {
       Icon(Icons.Filled.Psychology, contentDescription = null, tint = HyperBlue)
     },
-    title = { Text(stringResource(R.string.ai_test_dialog_title)) },
+    title = { Text(stringResource(R.string.sim_dialog_title)) },
     text = {
-      Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Column(
+        modifier =
+          Modifier.fillMaxWidth()
+            .heightIn(max = 500.dp)
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
         Text(
-          text = stringResource(R.string.ai_test_dialog_desc),
+          text = stringResource(R.string.sim_dialog_desc),
           style = MaterialTheme.typography.bodyMedium,
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        Text(
+          text = stringResource(R.string.sim_presets_label),
+          style = MaterialTheme.typography.labelLarge,
+        )
+        FlowRow(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+          AssistChip(
+            onClick = {
+              number = "+44 20 7946 0958"
+              cnap = ""
+              selectedStir = StirShakenStatus.NOT_VERIFIED
+            },
+            label = { Text(stringResource(R.string.sim_preset_intl)) },
+            modifier = Modifier.testTag("sim_preset_intl"),
+          )
+          AssistChip(
+            onClick = {
+              number = "Private"
+              cnap = ""
+              selectedStir = StirShakenStatus.NOT_VERIFIED
+            },
+            label = { Text(stringResource(R.string.sim_preset_hidden)) },
+            modifier = Modifier.testTag("sim_preset_hidden"),
+          )
+          AssistChip(
+            onClick = {
+              number = "+34 902 104 820"
+              cnap = "Ofertas Fibra Telecom"
+              selectedStir = StirShakenStatus.NOT_VERIFIED
+            },
+            label = { Text(stringResource(R.string.sim_preset_commercial)) },
+            modifier = Modifier.testTag("sim_preset_commercial"),
+          )
+          AssistChip(
+            onClick = {
+              number = "+34 611 223 344"
+              cnap = ""
+              selectedStir = StirShakenStatus.FAILED
+            },
+            label = { Text(stringResource(R.string.sim_preset_spoofing)) },
+            modifier = Modifier.testTag("sim_preset_spoofing"),
+          )
+        }
+
         OutlinedTextField(
           value = number,
           onValueChange = { number = it },
@@ -487,7 +559,10 @@ fun AiDiagnosticTestDialog(
           stringResource(R.string.pre_ring_dialog_stir_label),
           style = MaterialTheme.typography.labelLarge,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
           FilterChip(
             selected = selectedStir == StirShakenStatus.PASSED,
             onClick = { selectedStir = StirShakenStatus.PASSED },
@@ -512,28 +587,171 @@ fun AiDiagnosticTestDialog(
               horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
               CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-              Text(stringResource(R.string.ai_evaluating_status), style = MaterialTheme.typography.bodyMedium)
+              Text(
+                stringResource(R.string.ai_evaluating_status),
+                style = MaterialTheme.typography.bodyMedium,
+              )
             }
           }
           is AiDiagnosticUiState.Success -> {
-            val (badgeText, badgeColor, reasonText) =
-              when (val v = diagnosticState.verdict) {
+            val sim = diagnosticState.result
+            val (verdictLabel, verdictColor, verdictIcon, verdictReason, verdictSource) =
+              when (val v = sim.verdict) {
                 is ScreeningVerdict.Block ->
-                  Triple(stringResource(R.string.risk_high_badge), HyperRed, v.reason)
+                  SimVerdictVisual(
+                    stringResource(R.string.sim_verdict_blocked),
+                    HyperRed,
+                    Icons.Filled.Block,
+                    v.reason,
+                    v.source,
+                  )
                 is ScreeningVerdict.WarnMedium ->
-                  Triple(stringResource(R.string.risk_medium_badge), HyperAmber, v.reason)
+                  SimVerdictVisual(
+                    stringResource(R.string.sim_verdict_caution),
+                    HyperAmber,
+                    Icons.Filled.GppMaybe,
+                    v.reason,
+                    v.source,
+                  )
                 is ScreeningVerdict.Allow ->
-                  Triple(stringResource(R.string.risk_low_badge), HyperEmerald, v.reason)
+                  SimVerdictVisual(
+                    stringResource(R.string.sim_verdict_allowed),
+                    HyperEmerald,
+                    Icons.Filled.CheckCircle,
+                    v.reason,
+                    v.source,
+                  )
               }
+
             Surface(
               shape = RoundedCornerShape(14.dp),
-              color = badgeColor.copy(alpha = 0.12f),
-              border = BorderStroke(1.dp, badgeColor.copy(alpha = 0.45f)),
+              color = verdictColor.copy(alpha = 0.12f),
+              border = BorderStroke(1.dp, verdictColor.copy(alpha = 0.45f)),
+              modifier = Modifier.fillMaxWidth().testTag("sim_result_banner"),
             ) {
-              Column(modifier = Modifier.fillMaxWidth().padding(10.dp)) {
-                Text(badgeText, color = badgeColor, style = MaterialTheme.typography.labelLarge)
-                Spacer(Modifier.height(4.dp))
-                Text(reasonText, style = MaterialTheme.typography.bodyMedium)
+              Column(
+                modifier = Modifier.fillMaxWidth().padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+              ) {
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                  Icon(
+                    imageVector = verdictIcon,
+                    contentDescription = verdictLabel,
+                    tint = verdictColor,
+                    modifier = Modifier.size(18.dp),
+                  )
+                  Text(
+                    text = verdictLabel,
+                    color = verdictColor,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                  )
+                }
+                Text(verdictReason, style = MaterialTheme.typography.bodyMedium)
+                Text(
+                  text = stringResource(R.string.filtered_source_label, verdictSource),
+                  style = MaterialTheme.typography.labelSmall,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+
+            if (!sim.geminiSummary.isNullOrBlank()) {
+              Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = HyperBlue.copy(alpha = 0.10f),
+                border = BorderStroke(1.dp, HyperBlue.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth().testTag("sim_gemini_box"),
+              ) {
+                Column(modifier = Modifier.padding(10.dp)) {
+                  Text(
+                    text = stringResource(R.string.sim_gemini_response_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = HyperBlue,
+                    fontWeight = FontWeight.SemiBold,
+                  )
+                  Spacer(Modifier.height(2.dp))
+                  Text(sim.geminiSummary, style = MaterialTheme.typography.bodySmall)
+                }
+              }
+            }
+
+            Text(
+              text = stringResource(R.string.sim_steps_title),
+              style = MaterialTheme.typography.labelLarge,
+              fontWeight = FontWeight.SemiBold,
+            )
+            Column(
+              modifier = Modifier.fillMaxWidth().testTag("sim_steps_list"),
+              verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              sim.steps.forEachIndexed { idx, step ->
+                val stepColor =
+                  when (step.outcome) {
+                    ScreeningStepOutcome.MATCHED_BLOCK -> HyperRed
+                    ScreeningStepOutcome.MATCHED_CAUTION -> HyperAmber
+                    ScreeningStepOutcome.MATCHED_ALLOW -> HyperEmerald
+                    ScreeningStepOutcome.ERROR -> HyperAmber
+                    ScreeningStepOutcome.PASSED -> MaterialTheme.colorScheme.onSurfaceVariant
+                    ScreeningStepOutcome.SKIPPED -> MaterialTheme.colorScheme.outline
+                  }
+                Surface(
+                  shape = RoundedCornerShape(10.dp),
+                  color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f),
+                  modifier = Modifier.fillMaxWidth().testTag("sim_step_${step.stageKey}"),
+                ) {
+                  Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+                    Text(
+                      text = "${idx + 1}. ${step.title}",
+                      style = MaterialTheme.typography.labelMedium,
+                      color = stepColor,
+                      fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                      text = step.detail,
+                      style = MaterialTheme.typography.bodySmall,
+                      color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                  }
+                }
+              }
+            }
+
+            if (diagnosticState.savedToHistory) {
+              Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = HyperEmerald.copy(alpha = 0.14f),
+                modifier = Modifier.fillMaxWidth().testTag("sim_saved_badge"),
+              ) {
+                Row(
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Filled.CheckCircle,
+                    contentDescription = null,
+                    tint = HyperEmerald,
+                    modifier = Modifier.size(16.dp),
+                  )
+                  Text(
+                    text = stringResource(R.string.sim_saved_to_history_badge),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = HyperEmerald,
+                    fontWeight = FontWeight.SemiBold,
+                  )
+                }
+              }
+            } else {
+              FilledTonalButton(
+                onClick = onSaveToHistory,
+                shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.fillMaxWidth().testTag("sim_save_history_button"),
+              ) {
+                Text(stringResource(R.string.sim_save_to_history_btn))
               }
             }
           }
@@ -569,6 +787,14 @@ fun AiDiagnosticTestDialog(
     },
   )
 }
+
+private data class SimVerdictVisual(
+  val label: String,
+  val color: Color,
+  val icon: ImageVector,
+  val reason: String,
+  val source: String,
+)
 
 @Composable
 fun ConfirmDeleteDialog(

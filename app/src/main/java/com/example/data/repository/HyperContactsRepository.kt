@@ -101,7 +101,10 @@ class HyperContactsRepository(
         contactDao.insertContact(toSave)
       }
     if (writeToSystemIfPermitted && toSave.systemContactId == null) {
-      runCatching { insertIntoSystemContacts(toSave) }
+      val createdSystemId = runCatching { insertIntoSystemContacts(toSave) }.getOrNull()
+      if (createdSystemId != null) {
+        contactDao.updateContact(toSave.copy(id = localId, systemContactId = createdSystemId))
+      }
     }
     return localId
   }
@@ -110,8 +113,207 @@ class HyperContactsRepository(
     contactDao.updateContact(contact.copy(updatedAt = System.currentTimeMillis()))
   }
 
-  suspend fun deleteContact(id: Long) {
+  suspend fun deleteContact(id: Long): ContactDeleteResult {
+    val existing = contactDao.getContactById(id)
     contactDao.deleteContactById(id)
+    val deletedFromSystem =
+      if (
+        existing != null &&
+          ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_CONTACTS) ==
+            PackageManager.PERMISSION_GRANTED
+      ) {
+        deleteFromSystemContacts(existing)
+      } else {
+        false
+      }
+    return ContactDeleteResult(deletedLocal = existing != null, deletedFromSystem = deletedFromSystem)
+  }
+
+  private suspend fun deleteFromSystemContacts(contact: ContactEntity): Boolean =
+    withContext(Dispatchers.IO) {
+      runCatching {
+          val resolver = context.contentResolver
+          var totalDeleted = 0
+
+          val sysId = contact.systemContactId
+          if (sysId != null) {
+            totalDeleted +=
+              resolver.delete(
+                ContactsContract.RawContacts.CONTENT_URI,
+                "${ContactsContract.RawContacts.CONTACT_ID} = ?",
+                arrayOf(sysId.toString()),
+              )
+            if (totalDeleted == 0) {
+              resolver
+                .query(
+                  ContactsContract.Contacts.CONTENT_URI,
+                  arrayOf(ContactsContract.Contacts.LOOKUP_KEY),
+                  "${ContactsContract.Contacts._ID} = ?",
+                  arrayOf(sysId.toString()),
+                  null,
+                )
+                ?.use { cursor ->
+                  if (cursor.moveToFirst()) {
+                    val lookupKey = cursor.getString(0)
+                    if (!lookupKey.isNullOrBlank()) {
+                      val lookupUri = ContactsContract.Contacts.getLookupUri(sysId, lookupKey)
+                      totalDeleted += resolver.delete(lookupUri, null, null)
+                    }
+                  }
+                }
+            }
+          } else if (contact.phoneNumber.isNotBlank()) {
+            val lookupUri =
+              Uri.withAppendedPath(
+                ContactsContract.PhoneLookup.CONTENT_FILTER_URI,
+                Uri.encode(contact.phoneNumber),
+              )
+            val matchedIds = linkedSetOf<Long>()
+            resolver
+              .query(
+                lookupUri,
+                arrayOf(
+                  ContactsContract.PhoneLookup.CONTACT_ID,
+                  ContactsContract.PhoneLookup.DISPLAY_NAME,
+                ),
+                null,
+                null,
+                null,
+              )
+              ?.use { cursor ->
+                val idIdx = cursor.getColumnIndex(ContactsContract.PhoneLookup.CONTACT_ID)
+                val nameIdx = cursor.getColumnIndex(ContactsContract.PhoneLookup.DISPLAY_NAME)
+                while (cursor.moveToNext()) {
+                  if (idIdx < 0) continue
+                  val candidateId = cursor.getLong(idIdx)
+                  val candidateName = if (nameIdx >= 0) cursor.getString(nameIdx)?.trim() else null
+                  if (
+                    candidateName.isNullOrBlank() ||
+                      candidateName.equals(contact.name.trim(), ignoreCase = true)
+                  ) {
+                    matchedIds.add(candidateId)
+                  }
+                }
+              }
+            matchedIds.forEach { matchedId ->
+              totalDeleted +=
+                resolver.delete(
+                  ContactsContract.RawContacts.CONTENT_URI,
+                  "${ContactsContract.RawContacts.CONTACT_ID} = ?",
+                  arrayOf(matchedId.toString()),
+                )
+            }
+          }
+
+          totalDeleted > 0
+        }
+        .getOrDefault(false)
+    }
+
+  suspend fun queryDeviceContactSources(): List<ContactSourceAccount> =
+    withContext(Dispatchers.IO) {
+      val contactIdsByKey = linkedMapOf<String, MutableSet<Long>>()
+      val metaByKey = linkedMapOf<String, Pair<String?, String?>>()
+
+      if (
+        ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) ==
+          PackageManager.PERMISSION_GRANTED
+      ) {
+        runCatching {
+          val resolver = context.contentResolver
+          resolver
+            .query(
+              ContactsContract.RawContacts.CONTENT_URI,
+              arrayOf(
+                ContactsContract.RawContacts.CONTACT_ID,
+                ContactsContract.RawContacts.ACCOUNT_NAME,
+                ContactsContract.RawContacts.ACCOUNT_TYPE,
+              ),
+              "${ContactsContract.RawContacts.DELETED} = 0",
+              null,
+              null,
+            )
+            ?.use { cursor ->
+              val idIdx = cursor.getColumnIndex(ContactsContract.RawContacts.CONTACT_ID)
+              val nameIdx = cursor.getColumnIndex(ContactsContract.RawContacts.ACCOUNT_NAME)
+              val typeIdx = cursor.getColumnIndex(ContactsContract.RawContacts.ACCOUNT_TYPE)
+              while (cursor.moveToNext()) {
+                val contactId = if (idIdx >= 0) cursor.getLong(idIdx) else continue
+                val accountName =
+                  if (nameIdx >= 0) cursor.getString(nameIdx)?.trim()?.takeIf(String::isNotEmpty)
+                  else null
+                val accountType =
+                  if (typeIdx >= 0) cursor.getString(typeIdx)?.trim()?.takeIf(String::isNotEmpty)
+                  else null
+                val key = ContactSourceAccount.keyFor(accountType, accountName)
+                contactIdsByKey.getOrPut(key) { linkedSetOf() }.add(contactId)
+                metaByKey.putIfAbsent(key, accountType to accountName)
+              }
+            }
+        }
+      }
+
+      // Include locally stored Room contacts (e.g., created inside HyperContacts without system sync)
+      val localContacts = contactDao.getAllContactsOnce()
+      localContacts.forEach { contact ->
+        val key = ContactSourceAccount.keyFor(contact)
+        val syntheticId = contact.systemContactId ?: -contact.id
+        contactIdsByKey.getOrPut(key) { linkedSetOf() }.add(syntheticId)
+        metaByKey.putIfAbsent(key, contact.accountType to contact.accountName)
+      }
+
+      contactIdsByKey
+        .map { (key, ids) ->
+          val (type, name) = metaByKey[key] ?: (null to null)
+          ContactSourceAccount(
+            accountKey = key,
+            accountName = name,
+            accountType = type,
+            category = ContactSourceAccount.classifyCategory(type, name),
+            contactCount = ids.size,
+          )
+        }
+        .sortedWith(
+          compareBy<ContactSourceAccount> { it.category.ordinal }
+            .thenBy { it.accountName.orEmpty().lowercase() }
+        )
+    }
+
+  private fun loadRawContactAccountMap(): Map<Long, List<Pair<String?, String?>>> {
+    val result = linkedMapOf<Long, MutableList<Pair<String?, String?>>>()
+    runCatching {
+      context.contentResolver
+        .query(
+          ContactsContract.RawContacts.CONTENT_URI,
+          arrayOf(
+            ContactsContract.RawContacts.CONTACT_ID,
+            ContactsContract.RawContacts.ACCOUNT_NAME,
+            ContactsContract.RawContacts.ACCOUNT_TYPE,
+          ),
+          "${ContactsContract.RawContacts.DELETED} = 0",
+          null,
+          null,
+        )
+        ?.use { cursor ->
+          val idIdx = cursor.getColumnIndex(ContactsContract.RawContacts.CONTACT_ID)
+          val nameIdx = cursor.getColumnIndex(ContactsContract.RawContacts.ACCOUNT_NAME)
+          val typeIdx = cursor.getColumnIndex(ContactsContract.RawContacts.ACCOUNT_TYPE)
+          while (cursor.moveToNext()) {
+            if (idIdx < 0) continue
+            val contactId = cursor.getLong(idIdx)
+            val accountName =
+              if (nameIdx >= 0) cursor.getString(nameIdx)?.trim()?.takeIf(String::isNotEmpty)
+              else null
+            val accountType =
+              if (typeIdx >= 0) cursor.getString(typeIdx)?.trim()?.takeIf(String::isNotEmpty)
+              else null
+            val pair = accountType to accountName
+            val list = result.getOrPut(contactId) { mutableListOf() }
+            if (pair !in list) list.add(pair)
+          }
+        }
+    }
+    return result
   }
 
   suspend fun findContactByNumber(phoneNumber: String): ContactEntity? {
@@ -196,9 +398,13 @@ class HyperContactsRepository(
         .getOrNull()
     }
 
-  suspend fun syncDeviceContacts(): Int =
+  suspend fun syncDeviceContacts(selectedAccountKeys: Set<String>? = null): Int =
     withContext(Dispatchers.IO) {
+      val effectiveKeys =
+        selectedAccountKeys ?: privacyPreferences.getCurrentSettings().selectedContactSyncAccounts
+      val rawAccountsByContactId = loadRawContactAccountMap()
       var importedCount = 0
+      val seenSystemIds = hashSetOf<Long>()
       val resolver = context.contentResolver
       val projection =
         arrayOf(
@@ -227,11 +433,27 @@ class HyperContactsRepository(
 
           while (cursor.moveToNext()) {
             val sysId = cursor.getLong(idIdx)
+            if (!seenSystemIds.add(sysId)) continue
             val name = cursor.getString(nameIdx)?.trim().orEmpty()
             val number = cursor.getString(numIdx)?.trim().orEmpty()
             val starred = cursor.getInt(starIdx) == 1
             val photoUri = cursor.getString(photoIdx)
             if (name.isBlank() || number.isBlank()) continue
+
+            val accounts =
+              rawAccountsByContactId[sysId].orEmpty().ifEmpty { listOf(null to null) }
+            val matchedAccounts =
+              if (effectiveKeys.isEmpty()) accounts
+              else
+                accounts.filter { (type, acctName) ->
+                  ContactSourceAccount.keyFor(type, acctName) in effectiveKeys
+                }
+            if (matchedAccounts.isEmpty()) continue
+
+            val (preferredType, preferredName) =
+              matchedAccounts.minByOrNull { (type, acctName) ->
+                ContactSourceAccount.classifyCategory(type, acctName).ordinal
+              } ?: (null to null)
 
             val existing = contactDao.findBySystemId(sysId)
             if (existing == null) {
@@ -243,20 +465,29 @@ class HyperContactsRepository(
                   avatarUri = photoUri,
                   avatarAccentIndex = (name.hashCode().let { if (it < 0) -it else it }) % 6,
                   isFavorite = starred,
+                  accountName = preferredName,
+                  accountType = preferredType,
                 )
               )
               importedCount++
+            } else if (
+              existing.accountName != preferredName || existing.accountType != preferredType
+            ) {
+              contactDao.updateContact(
+                existing.copy(accountName = preferredName, accountType = preferredType)
+              )
             }
           }
         }
       importedCount
     }
 
-  private fun insertIntoSystemContacts(contact: ContactEntity) {
+  private fun insertIntoSystemContacts(contact: ContactEntity): Long? {
     val rawValues = ContentValues()
     val rawContactUri =
-      context.contentResolver.insert(ContactsContract.RawContacts.CONTENT_URI, rawValues) ?: return
-    val rawContactId = rawContactUri.lastPathSegment?.toLongOrNull() ?: return
+      context.contentResolver.insert(ContactsContract.RawContacts.CONTENT_URI, rawValues)
+        ?: return null
+    val rawContactId = rawContactUri.lastPathSegment?.toLongOrNull() ?: return null
 
     val nameValues =
       ContentValues().apply {
@@ -283,11 +514,84 @@ class HyperContactsRepository(
         )
       }
     context.contentResolver.insert(ContactsContract.Data.CONTENT_URI, phoneValues)
+
+    return context.contentResolver
+      .query(
+        ContactsContract.RawContacts.CONTENT_URI,
+        arrayOf(ContactsContract.RawContacts.CONTACT_ID),
+        "${ContactsContract.RawContacts._ID} = ?",
+        arrayOf(rawContactId.toString()),
+        null,
+      )
+      ?.use { cursor ->
+        if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+      }
   }
 
   suspend fun logCall(log: CallLogEntity): Long = callLogDao.insertLog(log)
 
+  suspend fun persistScreeningVerdict(
+    phoneNumber: String,
+    stirShakenStatus: StirShakenStatus,
+    verdict: ScreeningVerdict,
+    timestamp: Long = System.currentTimeMillis(),
+  ): Long {
+    val entity =
+      when (verdict) {
+        is ScreeningVerdict.Block ->
+          CallLogEntity(
+            phoneNumber = phoneNumber,
+            contactName = verdict.cnapLabel,
+            direction = CallDirection.BLOCKED,
+            timestamp = timestamp,
+            cnapLabel = verdict.cnapLabel,
+            countryRegion = verdict.countryRegion.ifBlank { null },
+            classificationSource = verdict.source,
+            screeningReason = verdict.reason,
+            stirShakenStatus = stirShakenStatus,
+            riskLevel = RiskLevel.HIGH,
+            blockReason = verdict.reason,
+          )
+        is ScreeningVerdict.WarnMedium ->
+          CallLogEntity(
+            phoneNumber = phoneNumber,
+            contactName = verdict.cnapLabel,
+            direction = CallDirection.SCREENED_CAUTION,
+            timestamp = timestamp,
+            cnapLabel = verdict.cnapLabel,
+            countryRegion = verdict.countryRegion.ifBlank { null },
+            classificationSource = verdict.source,
+            screeningReason = verdict.reason,
+            stirShakenStatus = stirShakenStatus,
+            riskLevel = RiskLevel.CAUTION,
+          )
+        is ScreeningVerdict.Allow -> {
+          val logDirection =
+            if (verdict.matchedContact != null) CallDirection.INCOMING
+            else CallDirection.SCREENED_ALLOWED
+          CallLogEntity(
+            phoneNumber = phoneNumber,
+            contactName = verdict.matchedContact?.name ?: verdict.cnapLabel,
+            direction = logDirection,
+            timestamp = timestamp,
+            cnapLabel = verdict.cnapLabel,
+            countryRegion = verdict.countryRegion.ifBlank { null },
+            classificationSource = verdict.source,
+            screeningReason = verdict.reason,
+            stirShakenStatus = stirShakenStatus,
+            riskLevel = RiskLevel.SAFE,
+          )
+        }
+      }
+    return callLogDao.insertLog(entity)
+  }
+
   suspend fun deleteCallLog(id: Long) = callLogDao.deleteLogById(id)
+
+  suspend fun deleteCallLogs(ids: List<Long>) {
+    if (ids.isEmpty()) return
+    callLogDao.deleteLogsByIds(ids)
+  }
 
   suspend fun clearAllLogs() = callLogDao.clearAllLogs()
 
@@ -384,11 +688,58 @@ class HyperContactsRepository(
     stirShakenStatus: StirShakenStatus,
     cnapDisplayName: String? = null,
     currentHourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
-  ): ScreeningVerdict {
+  ): ScreeningVerdict =
+    evaluateIncomingCallDetailed(
+        phoneNumber = phoneNumber,
+        stirShakenStatus = stirShakenStatus,
+        cnapDisplayName = cnapDisplayName,
+        currentHourOfDay = currentHourOfDay,
+        incrementRuleHits = true,
+        useDiagnosticAi = false,
+      )
+      .verdict
+
+  suspend fun simulateIncomingCallEvaluation(
+    phoneNumber: String,
+    stirShakenStatus: StirShakenStatus,
+    cnapDisplayName: String? = null,
+    currentHourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+  ): ScreeningSimulationResult =
+    evaluateIncomingCallDetailed(
+      phoneNumber = phoneNumber,
+      stirShakenStatus = stirShakenStatus,
+      cnapDisplayName = cnapDisplayName,
+      currentHourOfDay = currentHourOfDay,
+      incrementRuleHits = false,
+      useDiagnosticAi = true,
+    )
+
+  suspend fun evaluateIncomingCallDetailed(
+    phoneNumber: String,
+    stirShakenStatus: StirShakenStatus,
+    cnapDisplayName: String? = null,
+    currentHourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+    incrementRuleHits: Boolean = true,
+    useDiagnosticAi: Boolean = false,
+  ): ScreeningSimulationResult {
     val settings = privacyPreferences.getCurrentSettings()
     val cleanNumber = phoneNumber.trim()
     val normalized = normalizePhone(cleanNumber)
     val countryRegion = GeminiCallRiskClassifier.inferCountryRegion(cleanNumber, context)
+    val steps = mutableListOf<ScreeningTraceStep>()
+    val notMatchedText = context.getString(R.string.sim_detail_not_matched)
+    val disabledText = context.getString(R.string.sim_detail_disabled)
+
+    fun finish(verdict: ScreeningVerdict, geminiSummary: String? = null) =
+      ScreeningSimulationResult(
+        phoneNumber = cleanNumber,
+        cnapDisplayName = cnapDisplayName,
+        stirShakenStatus = stirShakenStatus,
+        countryRegion = countryRegion,
+        steps = steps.toList(),
+        geminiSummary = geminiSummary,
+        verdict = verdict,
+      )
 
     // 1. CHAIN STEP 1: Whitelist / Contacts
     val reputation =
@@ -397,76 +748,197 @@ class HyperContactsRepository(
     val contact = findContactByNumber(cleanNumber)
 
     if (reputation?.status == ReputationStatus.WHITELISTED) {
-      return ScreeningVerdict.Allow(
-        matchedContact = contact,
-        reason = reputation.reason,
-        riskLevel = RiskLevel.SAFE,
-        source = "WHITELIST",
-        countryRegion = countryRegion,
-        cnapLabel = cnapDisplayName,
-        shouldAutoRecord = shouldAutoRecord(settings, contact, isKnown = contact != null),
+      val verdict =
+        ScreeningVerdict.Allow(
+          matchedContact = contact,
+          reason = reputation.reason,
+          riskLevel = RiskLevel.SAFE,
+          source = "WHITELIST",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+          shouldAutoRecord = shouldAutoRecord(settings, contact, isKnown = contact != null),
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "WHITELIST_CONTACTS",
+          title = context.getString(R.string.sim_stage_whitelist),
+          detail = verdict.reason,
+          outcome = ScreeningStepOutcome.MATCHED_ALLOW,
+        )
       )
+      return finish(verdict)
     }
 
     if (contact != null && !contact.isBlocked) {
-      return ScreeningVerdict.Allow(
-        matchedContact = contact,
-        reason = context.getString(R.string.verdict_contact_allowed),
-        riskLevel = RiskLevel.SAFE,
-        source = "CONTACTS",
-        countryRegion = countryRegion,
-        cnapLabel = cnapDisplayName ?: contact.name,
-        shouldAutoRecord = shouldAutoRecord(settings, contact, isKnown = true),
+      val verdict =
+        ScreeningVerdict.Allow(
+          matchedContact = contact,
+          reason = context.getString(R.string.verdict_contact_allowed),
+          riskLevel = RiskLevel.SAFE,
+          source = "CONTACTS",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName ?: contact.name,
+          shouldAutoRecord = shouldAutoRecord(settings, contact, isKnown = true),
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "WHITELIST_CONTACTS",
+          title = context.getString(R.string.sim_stage_whitelist),
+          detail = "${contact.name} — ${verdict.reason}",
+          outcome = ScreeningStepOutcome.MATCHED_ALLOW,
+        )
       )
+      return finish(verdict)
     }
 
-    // 2. CHAIN STEP 2: Blacklist / Reported Spam / Smart Blocking Patterns
-    if (contact?.isBlocked == true) {
-      return ScreeningVerdict.Block(
-        reason = context.getString(R.string.verdict_manual_block),
-        riskLevel = RiskLevel.HIGH,
-        source = "BLOCKED_CONTACT",
-        countryRegion = countryRegion,
-        cnapLabel = cnapDisplayName,
+    steps.add(
+      ScreeningTraceStep(
+        stageKey = "WHITELIST_CONTACTS",
+        title = context.getString(R.string.sim_stage_whitelist),
+        detail = notMatchedText,
+        outcome = ScreeningStepOutcome.PASSED,
       )
+    )
+
+    // 2. CHAIN STEP 2: Blacklist / Reported Spam
+    if (contact?.isBlocked == true) {
+      val verdict =
+        ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_manual_block),
+          riskLevel = RiskLevel.HIGH,
+          source = "BLOCKED_CONTACT",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "BLACKLIST",
+          title = context.getString(R.string.sim_stage_blacklist),
+          detail = verdict.reason,
+          outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+        )
+      )
+      return finish(verdict)
     }
 
     if (reputation?.status == ReputationStatus.SPAM_REPORTED) {
-      return ScreeningVerdict.Block(
-        reason = reputation.reason,
-        riskLevel = RiskLevel.HIGH,
-        source = "REPUTATION_DB",
-        countryRegion = countryRegion,
-        cnapLabel = cnapDisplayName,
+      val verdict =
+        ScreeningVerdict.Block(
+          reason = reputation.reason,
+          riskLevel = RiskLevel.HIGH,
+          source = "REPUTATION_DB",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "BLACKLIST",
+          title = context.getString(R.string.sim_stage_blacklist),
+          detail = verdict.reason,
+          outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+        )
       )
+      return finish(verdict)
     }
 
+    steps.add(
+      ScreeningTraceStep(
+        stageKey = "BLACKLIST",
+        title = context.getString(R.string.sim_stage_blacklist),
+        detail = notMatchedText,
+        outcome = ScreeningStepOutcome.PASSED,
+      )
+    )
+
+    // 3. Hidden / Private Number Shield
+    val hiddenLabel = context.getString(R.string.hidden_number_label)
     val isHidden =
       cleanNumber.isBlank() ||
         cleanNumber.equals("private", ignoreCase = true) ||
+        cleanNumber.equals("privado", ignoreCase = true) ||
         cleanNumber.equals("anonymous", ignoreCase = true) ||
         cleanNumber.equals("unknown", ignoreCase = true) ||
+        cleanNumber.equals(hiddenLabel, ignoreCase = true) ||
         normalized.isEmpty()
-    if (isHidden && settings.blockHiddenNumbers) {
-      return ScreeningVerdict.Block(
-        reason = context.getString(R.string.verdict_hidden_block),
-        riskLevel = RiskLevel.HIGH,
-        source = "HIDDEN_SHIELD",
-        countryRegion = countryRegion,
-        cnapLabel = cnapDisplayName,
+
+    if (!settings.blockHiddenNumbers) {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "HIDDEN_SHIELD",
+          title = context.getString(R.string.sim_stage_hidden),
+          detail = disabledText,
+          outcome = ScreeningStepOutcome.SKIPPED,
+        )
+      )
+    } else if (isHidden) {
+      val verdict =
+        ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_hidden_block),
+          riskLevel = RiskLevel.HIGH,
+          source = "HIDDEN_SHIELD",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "HIDDEN_SHIELD",
+          title = context.getString(R.string.sim_stage_hidden),
+          detail = verdict.reason,
+          outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+        )
+      )
+      return finish(verdict)
+    } else {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "HIDDEN_SHIELD",
+          title = context.getString(R.string.sim_stage_hidden),
+          detail = notMatchedText,
+          outcome = ScreeningStepOutcome.PASSED,
+        )
       )
     }
 
-    if (stirShakenStatus == StirShakenStatus.FAILED && settings.blockFailedStirShaken) {
-      return ScreeningVerdict.Block(
-        reason = context.getString(R.string.verdict_stir_block),
-        riskLevel = RiskLevel.HIGH,
-        source = "STIR_SHAKEN",
-        countryRegion = countryRegion,
-        cnapLabel = cnapDisplayName,
+    // 4. STIR/SHAKEN Anti-Spoofing
+    if (!settings.blockFailedStirShaken) {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "STIR_SHAKEN",
+          title = context.getString(R.string.sim_stage_stir),
+          detail = disabledText,
+          outcome = ScreeningStepOutcome.SKIPPED,
+        )
+      )
+    } else if (stirShakenStatus == StirShakenStatus.FAILED) {
+      val verdict =
+        ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_stir_block),
+          riskLevel = RiskLevel.HIGH,
+          source = "STIR_SHAKEN",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "STIR_SHAKEN",
+          title = context.getString(R.string.sim_stage_stir),
+          detail = verdict.reason,
+          outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+        )
+      )
+      return finish(verdict)
+    } else {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "STIR_SHAKEN",
+          title = context.getString(R.string.sim_stage_stir),
+          detail = notMatchedText,
+          outcome = ScreeningStepOutcome.PASSED,
+        )
       )
     }
 
+    // 5. Custom Smart Block Rules
     val rules = ruleDao.getEnabledRulesOnce()
     for (rule in rules) {
       val matched =
@@ -474,8 +946,19 @@ class HyperContactsRepository(
           RuleType.EXACT -> normalizePhone(rule.pattern) == normalized && normalized.isNotEmpty()
           RuleType.PREFIX -> {
             val pat = rule.pattern.trim().replace(" ", "")
-            cleanNumber.replace(" ", "").startsWith(pat, ignoreCase = true) ||
-              normalized.startsWith(normalizePhone(pat))
+            val normalizedPat = normalizePhone(pat)
+            val compactClean = cleanNumber.replace(" ", "")
+            val directMatch =
+              compactClean.startsWith(pat, ignoreCase = true) ||
+                (normalizedPat.isNotEmpty() && normalized.startsWith(normalizedPat))
+            val nationalMatch =
+              if (!directMatch && !pat.startsWith("+") && normalizedPat.length >= 2 && compactClean.startsWith("+")) {
+                val nationalDigits = stripCommonCountryCode(normalized)
+                nationalDigits != null && nationalDigits.startsWith(normalizedPat)
+              } else {
+                false
+              }
+            directMatch || nationalMatch
           }
           RuleType.INTERNATIONAL -> {
             val pat = rule.pattern.trim()
@@ -483,58 +966,151 @@ class HyperContactsRepository(
           }
         }
       if (matched) {
-        ruleDao.incrementHitCount(rule.id)
-        return when (rule.action) {
-          RuleAction.ALLOW ->
-            ScreeningVerdict.Allow(
-              matchedContact = contact,
-              reason = context.getString(R.string.verdict_rule_allow, rule.label),
-              riskLevel = RiskLevel.SAFE,
-              source = "RULE_ALLOW",
-              countryRegion = countryRegion,
-              cnapLabel = cnapDisplayName,
-              shouldAutoRecord = shouldAutoRecord(settings, contact, isKnown = contact != null),
-            )
-          RuleAction.SCREEN_CAUTION ->
-            ScreeningVerdict.WarnMedium(
-              reason = context.getString(R.string.verdict_rule_caution, rule.label),
-              riskLevel = RiskLevel.CAUTION,
-              source = "RULE_CAUTION",
-              countryRegion = countryRegion,
-              cnapLabel = cnapDisplayName,
-            )
-          RuleAction.REJECT ->
-            ScreeningVerdict.Block(
-              reason = context.getString(R.string.verdict_rule_block, rule.label),
-              matchedRuleId = rule.id,
-              riskLevel = RiskLevel.HIGH,
-              source = "RULE_BLOCK",
-              countryRegion = countryRegion,
-              cnapLabel = cnapDisplayName,
-            )
+        if (incrementRuleHits) {
+          ruleDao.incrementHitCount(rule.id)
         }
+        val (verdict, stepOutcome) =
+          when (rule.action) {
+            RuleAction.ALLOW ->
+              ScreeningVerdict.Allow(
+                matchedContact = contact,
+                reason = context.getString(R.string.verdict_rule_allow, rule.label),
+                riskLevel = RiskLevel.SAFE,
+                source = "RULE_ALLOW",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+                shouldAutoRecord = shouldAutoRecord(settings, contact, isKnown = contact != null),
+              ) to ScreeningStepOutcome.MATCHED_ALLOW
+            RuleAction.SCREEN_CAUTION ->
+              ScreeningVerdict.WarnMedium(
+                reason = context.getString(R.string.verdict_rule_caution, rule.label),
+                riskLevel = RiskLevel.CAUTION,
+                source = "RULE_CAUTION",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              ) to ScreeningStepOutcome.MATCHED_CAUTION
+            RuleAction.REJECT ->
+              ScreeningVerdict.Block(
+                reason = context.getString(R.string.verdict_rule_block, rule.label),
+                matchedRuleId = rule.id,
+                riskLevel = RiskLevel.HIGH,
+                source = "RULE_BLOCK",
+                countryRegion = countryRegion,
+                cnapLabel = cnapDisplayName,
+              ) to ScreeningStepOutcome.MATCHED_BLOCK
+          }
+        val detailReason =
+          when (verdict) {
+            is ScreeningVerdict.Allow -> verdict.reason
+            is ScreeningVerdict.WarnMedium -> verdict.reason
+            is ScreeningVerdict.Block -> verdict.reason
+          }
+        steps.add(
+          ScreeningTraceStep(
+            stageKey = "CUSTOM_RULES",
+            title = context.getString(R.string.sim_stage_rules),
+            detail = detailReason,
+            outcome = stepOutcome,
+          )
+        )
+        return finish(verdict)
       }
     }
 
-    // Quiet hours for unknown callers
-    if (
-      settings.quietHoursEnabled &&
-        isWithinQuietHours(
-          currentHourOfDay,
-          settings.quietHoursStartHour,
-          settings.quietHoursEndHour,
+    steps.add(
+      ScreeningTraceStep(
+        stageKey = "CUSTOM_RULES",
+        title = context.getString(R.string.sim_stage_rules),
+        detail = notMatchedText,
+        outcome = ScreeningStepOutcome.PASSED,
+      )
+    )
+
+    // 6. International Unknown Prefix Filter
+    if (!settings.blockInternationalUnknown) {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "INTERNATIONAL_SHIELD",
+          title = context.getString(R.string.sim_stage_international),
+          detail = disabledText,
+          outcome = ScreeningStepOutcome.SKIPPED,
         )
-    ) {
-      return ScreeningVerdict.Block(
-        reason = context.getString(R.string.verdict_quiet_hours),
-        riskLevel = RiskLevel.HIGH,
-        source = "QUIET_HOURS",
-        countryRegion = countryRegion,
-        cnapLabel = cnapDisplayName,
+      )
+    } else if (isUnknownInternationalNumber(cleanNumber)) {
+      val verdict =
+        ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_intl_unknown),
+          riskLevel = RiskLevel.HIGH,
+          source = "INTERNATIONAL_SHIELD",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "INTERNATIONAL_SHIELD",
+          title = context.getString(R.string.sim_stage_international),
+          detail = verdict.reason,
+          outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+        )
+      )
+      return finish(verdict)
+    } else {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "INTERNATIONAL_SHIELD",
+          title = context.getString(R.string.sim_stage_international),
+          detail = notMatchedText,
+          outcome = ScreeningStepOutcome.PASSED,
+        )
       )
     }
 
-    // 3. CHAIN STEP 3: Smart Evaluation (Gemini AI <= 1.5s + Metadata / Reputation Heuristic)
+    // 7. Quiet Hours for Unknown Callers
+    if (!settings.quietHoursEnabled) {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "QUIET_HOURS",
+          title = context.getString(R.string.sim_stage_quiet_hours),
+          detail = disabledText,
+          outcome = ScreeningStepOutcome.SKIPPED,
+        )
+      )
+    } else if (
+      isWithinQuietHours(
+        currentHourOfDay,
+        settings.quietHoursStartHour,
+        settings.quietHoursEndHour,
+      )
+    ) {
+      val verdict =
+        ScreeningVerdict.Block(
+          reason = context.getString(R.string.verdict_quiet_hours),
+          riskLevel = RiskLevel.HIGH,
+          source = "QUIET_HOURS",
+          countryRegion = countryRegion,
+          cnapLabel = cnapDisplayName,
+        )
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "QUIET_HOURS",
+          title = context.getString(R.string.sim_stage_quiet_hours),
+          detail = verdict.reason,
+          outcome = ScreeningStepOutcome.MATCHED_BLOCK,
+        )
+      )
+      return finish(verdict)
+    } else {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "QUIET_HOURS",
+          title = context.getString(R.string.sim_stage_quiet_hours),
+          detail = context.getString(R.string.sim_detail_quiet_outside),
+          outcome = ScreeningStepOutcome.PASSED,
+        )
+      )
+    }
+
+    // 8. Smart Evaluation (Gemini AI <= 1.5s + Local Metadata / Reputation Heuristic)
     val recent24hCount =
       callLogDao.countRecentCallsSince(cleanNumber, System.currentTimeMillis() - 24L * 3600_000L)
 
@@ -549,22 +1125,108 @@ class HyperContactsRepository(
       )
 
     if (settings.aiScreeningEnabled && aiClassifier != null) {
-      val aiResult = aiClassifier.classifyForCallScreening(metadata)
-      if (aiResult != null) {
-        return mapClassificationToVerdict(
-          riskLevel = aiResult.riskLevel,
-          reason = aiResult.reason,
-          source = "GEMINI_AI",
-          countryRegion = countryRegion,
-          cnapDisplayName = cnapDisplayName,
-          settings = settings,
-        )
+      if (useDiagnosticAi) {
+        val diagnosticResult = aiClassifier.evaluateForDiagnostics(metadata)
+        val aiResult = diagnosticResult.getOrNull()
+        if (aiResult != null) {
+          val verdict =
+            mapClassificationToVerdict(
+              riskLevel = aiResult.riskLevel,
+              reason = aiResult.reason,
+              source = "GEMINI_AI",
+              countryRegion = countryRegion,
+              cnapDisplayName = cnapDisplayName,
+              settings = settings,
+            )
+          val summary = "${aiResult.category} • ${aiResult.reason}"
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "GEMINI_AI",
+              title = context.getString(R.string.sim_stage_gemini),
+              detail = summary,
+              outcome = outcomeForVerdict(verdict),
+            )
+          )
+          return finish(verdict, geminiSummary = summary)
+        } else {
+          val errDetail =
+            diagnosticResult.exceptionOrNull()?.localizedMessage
+              ?: context.getString(R.string.ai_error_generic)
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "GEMINI_AI",
+              title = context.getString(R.string.sim_stage_gemini),
+              detail = context.getString(R.string.sim_detail_gemini_fallback, errDetail),
+              outcome = ScreeningStepOutcome.ERROR,
+            )
+          )
+        }
+      } else {
+        val aiResult = aiClassifier.classifyForCallScreening(metadata)
+        if (aiResult != null) {
+          val verdict =
+            mapClassificationToVerdict(
+              riskLevel = aiResult.riskLevel,
+              reason = aiResult.reason,
+              source = "GEMINI_AI",
+              countryRegion = countryRegion,
+              cnapDisplayName = cnapDisplayName,
+              settings = settings,
+            )
+          val summary = "${aiResult.category} • ${aiResult.reason}"
+          steps.add(
+            ScreeningTraceStep(
+              stageKey = "GEMINI_AI",
+              title = context.getString(R.string.sim_stage_gemini),
+              detail = summary,
+              outcome = outcomeForVerdict(verdict),
+            )
+          )
+          return finish(verdict, geminiSummary = summary)
+        }
       }
+    } else {
+      steps.add(
+        ScreeningTraceStep(
+          stageKey = "GEMINI_AI",
+          title = context.getString(R.string.sim_stage_gemini),
+          detail = context.getString(R.string.sim_detail_gemini_disabled),
+          outcome = ScreeningStepOutcome.SKIPPED,
+        )
+      )
     }
 
-    // Deterministic fallback if offline or >1.5s Gemini timeout
+    // Deterministic fallback if offline, disabled, or >1.5s Gemini timeout
     val fallbackVerdict = evaluateHeuristicFallback(metadata, settings)
-    return fallbackVerdict
+    val fallbackDetail =
+      when (fallbackVerdict) {
+        is ScreeningVerdict.Allow -> fallbackVerdict.reason
+        is ScreeningVerdict.WarnMedium -> fallbackVerdict.reason
+        is ScreeningVerdict.Block -> fallbackVerdict.reason
+      }
+    steps.add(
+      ScreeningTraceStep(
+        stageKey = "LOCAL_HEURISTIC",
+        title = context.getString(R.string.sim_stage_heuristic),
+        detail = fallbackDetail,
+        outcome = outcomeForVerdict(fallbackVerdict),
+      )
+    )
+    return finish(fallbackVerdict)
+  }
+
+  private fun outcomeForVerdict(verdict: ScreeningVerdict): ScreeningStepOutcome =
+    when (verdict) {
+      is ScreeningVerdict.Block -> ScreeningStepOutcome.MATCHED_BLOCK
+      is ScreeningVerdict.WarnMedium -> ScreeningStepOutcome.MATCHED_CAUTION
+      is ScreeningVerdict.Allow -> ScreeningStepOutcome.MATCHED_ALLOW
+    }
+
+  private fun isUnknownInternationalNumber(cleanNumber: String): Boolean {
+    val compact = cleanNumber.replace(" ", "")
+    if (!compact.startsWith("+") && !compact.startsWith("00")) return false
+    val normalizedPlus = if (compact.startsWith("00")) "+${compact.drop(2)}" else compact
+    return !normalizedPlus.startsWith("+34") && !normalizedPlus.startsWith("+1")
   }
 
   suspend fun runDiagnosticAiEvaluation(
@@ -687,17 +1349,13 @@ class HyperContactsRepository(
           cnapDisplayName = metadata.cnapDisplayName,
           settings = settings,
         )
-      settings.blockInternationalUnknown &&
-        metadata.phoneNumber.startsWith("+") &&
-        !metadata.phoneNumber.startsWith("+34") &&
-        !metadata.phoneNumber.startsWith("+1") ->
-        mapClassificationToVerdict(
-          riskLevel = RiskLevel.CAUTION,
+      settings.blockInternationalUnknown && isUnknownInternationalNumber(metadata.phoneNumber) ->
+        ScreeningVerdict.Block(
           reason = context.getString(R.string.verdict_intl_unknown),
-          source = "LOCAL_HEURISTIC",
+          riskLevel = RiskLevel.HIGH,
+          source = "INTERNATIONAL_SHIELD",
           countryRegion = metadata.countryRegion,
-          cnapDisplayName = metadata.cnapDisplayName,
-          settings = settings,
+          cnapLabel = metadata.cnapDisplayName,
         )
       suspiciousCnap ||
         suspiciousCommercialPrefixes.any {
@@ -747,8 +1405,53 @@ class HyperContactsRepository(
   }
 
   companion object {
+    private val COMMON_COUNTRY_CODES =
+      listOf(
+        "351",
+        "353",
+        "358",
+        "372",
+        "380",
+        "420",
+        "593",
+        "598",
+        "34",
+        "33",
+        "39",
+        "44",
+        "49",
+        "31",
+        "32",
+        "41",
+        "43",
+        "46",
+        "47",
+        "48",
+        "51",
+        "52",
+        "54",
+        "55",
+        "56",
+        "57",
+        "58",
+        "61",
+        "81",
+        "82",
+        "86",
+        "91",
+        "1",
+        "7",
+      )
+
     fun normalizePhone(phone: String): String {
       return phone.filter { it.isDigit() }
+    }
+
+    fun stripCommonCountryCode(normalizedDigits: String): String? {
+      if (normalizedDigits.length < 8) return null
+      val code = COMMON_COUNTRY_CODES.firstOrNull { normalizedDigits.startsWith(it) } ?: return null
+      val national = normalizedDigits.removePrefix(code)
+      return national.takeIf { it.length >= 6 }
     }
   }
 }
