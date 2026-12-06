@@ -10,7 +10,11 @@ import android.database.MatrixCursor
 import android.net.Uri
 import android.provider.ContactsContract
 import android.telecom.CallScreeningService
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -18,8 +22,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.example.ai.GeminiCallRiskClassifier
+import com.example.ai.IncomingCallMetadata
+import com.example.ai.NoGeminiApiKeyException
 import com.example.data.local.CallDirection
 import com.example.data.local.CallLogEntity
 import com.example.data.local.ContactEntity
@@ -30,6 +38,7 @@ import com.example.data.local.RuleType
 import com.example.data.local.SmartBlockRuleEntity
 import com.example.data.local.StirShakenStatus
 import com.example.data.preferences.PrivacyPreferences
+import com.example.data.preferences.PrivacySettings
 import com.example.data.repository.ContactSourceAccount
 import com.example.data.repository.ContactSourceCategory
 import com.example.data.repository.HyperContactsRepository
@@ -45,6 +54,7 @@ import com.example.ui.components.AiDiagnosticTestDialog
 import com.example.ui.filterScreenedCallLogs
 import com.example.ui.screens.ContactsScreen
 import com.example.ui.screens.FilteredHistoryScreen
+import com.example.ui.screens.PrivacyScreen
 import com.example.ui.theme.HyperContactsTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -556,7 +566,10 @@ class ContactsAndScreeningRefactorRobolectricTest {
     composeTestRule.waitForIdle()
 
     composeTestRule.onNodeWithTag("ai_simulator_dialog").assertIsDisplayed()
-    composeTestRule.onNodeWithTag("sim_preset_intl").assertIsDisplayed()
+    composeTestRule
+      .onNodeWithTag("sim_preset_intl")
+      .performScrollTo()
+      .assertIsDisplayed()
     composeTestRule
       .onNodeWithTag("sim_result_banner")
       .performScrollTo()
@@ -634,5 +647,213 @@ class ContactsAndScreeningRefactorRobolectricTest {
       .onAllNodesWithText("alice@example.com", substring = true)
       .onFirst()
       .assertIsDisplayed()
+  }
+
+  @Test
+  fun offlineSimulatorRunsLocalHeuristicWhenNoApiKeyConfiguredAndMarksGeminiSkipped() = runTest {
+    val prefs = PrivacyPreferences(context)
+    prefs.updateSettings {
+      it.copy(
+        aiScreeningEnabled = true,
+        warnMediumRisk = true,
+        geminiApiKey = "",
+      )
+    }
+    val classifier = GeminiCallRiskClassifier(context)
+    val repoWithAi =
+      HyperContactsRepository(
+        context = context,
+        contactDao = db.contactDao(),
+        callLogDao = db.callLogDao(),
+        recordingDao = db.callRecordingDao(),
+        ruleDao = db.smartBlockRuleDao(),
+        reputationDao = db.spamReputationDao(),
+        privacyPreferences = prefs,
+        aiClassifier = classifier,
+      )
+
+    val metadata =
+      IncomingCallMetadata(
+        phoneNumber = "+34902104820",
+        countryRegion = "Spain (+34)",
+        hourOfDay = 12,
+        recentCallCount24h = 0,
+        cnapDisplayName = "Ofertas Fibra Telecom",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+      )
+    assertEquals(null, classifier.classifyForCallScreening(metadata, customApiKey = ""))
+    val diag = classifier.evaluateForDiagnostics(metadata, customApiKey = "")
+    assertTrue(diag.exceptionOrNull() is NoGeminiApiKeyException)
+
+    val sim =
+      repoWithAi.simulateIncomingCallEvaluation(
+        phoneNumber = "+34 902 104 820",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+        cnapDisplayName = "Ofertas Fibra Telecom",
+      )
+    assertTrue(sim.verdict is ScreeningVerdict.WarnMedium)
+    val geminiStep = sim.steps.firstOrNull { it.stageKey == "GEMINI_AI" }
+    assertNotNull(geminiStep)
+    assertEquals(ScreeningStepOutcome.SKIPPED, geminiStep!!.outcome)
+    assertTrue(
+      sim.steps.any {
+        it.stageKey == "LOCAL_HEURISTIC" && it.outcome == ScreeningStepOutcome.MATCHED_CAUTION
+      }
+    )
+
+    // Saving with forceScreenedDirection ensures every simulated verdict appears in Filtered History
+    repoWithAi.persistScreeningVerdict(
+      phoneNumber = sim.phoneNumber,
+      stirShakenStatus = sim.stirShakenStatus,
+      verdict = sim.verdict,
+      timestamp = sim.timestamp,
+      forceScreenedDirection = true,
+    )
+    val stored = db.callLogDao().observeAllLogs().first()
+    assertEquals(1, stored.size)
+    assertEquals(CallDirection.SCREENED_CAUTION, stored.first().direction)
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h915dp")
+  fun simulatorDialogStaysOpenOnEvaluateAndResetsOnTryAnotherUntilExplicitClose() {
+    var dismissCount = 0
+    var evaluateCount = 0
+    var resetCount = 0
+    val simResult =
+      ScreeningSimulationResult(
+        phoneNumber = "+34 902 104 820",
+        cnapDisplayName = "Ofertas Fibra Telecom",
+        stirShakenStatus = StirShakenStatus.NOT_VERIFIED,
+        countryRegion = "Spain (+34)",
+        steps =
+          listOf(
+            ScreeningTraceStep(
+              stageKey = "GEMINI_AI",
+              title = "Gemini AI",
+              detail = "Offline local rule engine",
+              outcome = ScreeningStepOutcome.SKIPPED,
+            ),
+            ScreeningTraceStep(
+              stageKey = "LOCAL_HEURISTIC",
+              title = "Local heuristic",
+              detail = "Suspicious commercial prefix 902",
+              outcome = ScreeningStepOutcome.MATCHED_CAUTION,
+            ),
+          ),
+        geminiSummary = null,
+        verdict =
+          ScreeningVerdict.WarnMedium(
+            reason = "Suspicious commercial prefix 902",
+            source = "LOCAL_HEURISTIC",
+          ),
+      )
+
+    composeTestRule.setContent {
+      HyperContactsTheme {
+        AiDiagnosticTestDialog(
+          diagnosticState = AiDiagnosticUiState.Success(result = simResult, savedToHistory = true),
+          onDismiss = { dismissCount++ },
+          onRunEvaluation = { _, _, _ -> evaluateCount++ },
+          onResetDiagnostic = { resetCount++ },
+        )
+      }
+    }
+    composeTestRule.waitForIdle()
+
+    // Clicking Evaluate must NOT dismiss the dialog
+    composeTestRule.onNodeWithTag("ai_test_run_button").performClick()
+    composeTestRule.waitForIdle()
+    assertEquals(1, evaluateCount)
+    assertEquals(0, dismissCount)
+    composeTestRule.onNodeWithTag("ai_simulator_dialog").assertIsDisplayed()
+
+    // Try another number resets state without closing
+    composeTestRule
+      .onNodeWithTag("sim_try_another_button")
+      .performScrollTo()
+      .assertIsDisplayed()
+      .performClick()
+    composeTestRule.waitForIdle()
+    assertEquals(1, resetCount)
+    assertEquals(0, dismissCount)
+
+    // Only explicit Close invokes onDismiss
+    composeTestRule.onNodeWithTag("ai_test_close_button").performClick()
+    composeTestRule.waitForIdle()
+    assertEquals(1, dismissCount)
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h915dp")
+  fun filteredHistoryScreenPreservesReactiveGlobalCountersAcrossTabs() {
+    composeTestRule.setContent {
+      HyperContactsTheme {
+        FilteredHistoryScreen(
+          logs = emptyList(),
+          reputations = emptyList(),
+          activeTab = FilteredHistoryTab.SAFE,
+          onSelectTab = {},
+          onMarkSafe = {},
+          onReportSpam = {},
+          onDeleteLog = {},
+          totalBlockedCount = 4,
+          totalCautionCount = 2,
+        )
+      }
+    }
+    composeTestRule.waitForIdle()
+
+    composeTestRule.onNodeWithTag("filtered_stat_blocked_value").assertTextEquals("4")
+    composeTestRule.onNodeWithTag("filtered_stat_caution_value").assertTextEquals("2")
+  }
+
+  @Test
+  @Config(qualifiers = "w411dp-h915dp")
+  fun privacyScreenRendersOptionalGeminiApiKeyPanelAndSavesOrClearsKey() {
+    var settingsState = PrivacySettings(geminiApiKey = "")
+
+    composeTestRule.setContent {
+      HyperContactsTheme {
+        var currentSettings by androidx.compose.runtime.remember {
+          androidx.compose.runtime.mutableStateOf(settingsState)
+        }
+        PrivacyScreen(
+          privacySettings = currentSettings,
+          rules = emptyList(),
+          aiDiagnosticState = AiDiagnosticUiState.Idle,
+          onUpdatePrivacy = { transform ->
+            currentSettings = transform(currentSettings)
+            settingsState = currentSettings
+          },
+          onSetAutoRecordMode = {},
+          onAddRule = { _, _, _, _ -> },
+          onToggleRule = {},
+          onDeleteRule = {},
+          onConfigureVaultPin = { _, _ -> },
+          onConfigureVaultBiometric = {},
+          onBiometricUnavailable = {},
+          onTestAiScreening = { _, _, _ -> },
+          onClearAiDiagnostic = {},
+          onOpenFilteredHistory = {},
+        )
+      }
+    }
+    composeTestRule.waitForIdle()
+
+    composeTestRule
+      .onNodeWithTag("privacy_screen")
+      .performScrollToNode(hasTestTag("gemini_api_key_section"))
+    composeTestRule.onNodeWithTag("gemini_api_key_section").assertIsDisplayed()
+    composeTestRule.onNodeWithTag("gemini_api_key_offline_note").assertIsDisplayed()
+
+    composeTestRule.onNodeWithTag("gemini_api_key_input").performTextInput("AIzaTestKey12345")
+    composeTestRule.onNodeWithTag("gemini_api_key_save_button").performClick()
+    composeTestRule.waitForIdle()
+    assertEquals("AIzaTestKey12345", settingsState.geminiApiKey)
+
+    composeTestRule.onNodeWithTag("gemini_api_key_clear_button").performClick()
+    composeTestRule.waitForIdle()
+    assertEquals("", settingsState.geminiApiKey)
   }
 }

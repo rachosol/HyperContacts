@@ -43,6 +43,7 @@ data class PrivacySettings(
   val vaultPin: String = "",
   val vaultBiometricEnabled: Boolean = false,
   val selectedContactSyncAccounts: Set<String> = emptySet(),
+  val geminiApiKey: String = "",
 )
 
 class PrivacyPreferences(private val context: Context) {
@@ -65,6 +66,7 @@ class PrivacyPreferences(private val context: Context) {
     val VAULT_PIN = stringPreferencesKey("vault_pin")
     val VAULT_BIOMETRIC_ENABLED = booleanPreferencesKey("vault_biometric_enabled")
     val SELECTED_CONTACT_SYNC_ACCOUNTS = stringSetPreferencesKey("selected_contact_sync_accounts")
+    val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
   }
 
   val settingsFlow: Flow<PrivacySettings> =
@@ -90,6 +92,7 @@ class PrivacyPreferences(private val context: Context) {
         vaultPin = prefs[Keys.VAULT_PIN] ?: "",
         vaultBiometricEnabled = prefs[Keys.VAULT_BIOMETRIC_ENABLED] ?: false,
         selectedContactSyncAccounts = prefs[Keys.SELECTED_CONTACT_SYNC_ACCOUNTS] ?: emptySet(),
+        geminiApiKey = prefs[Keys.GEMINI_API_KEY] ?: "",
       )
     }
 
@@ -122,6 +125,7 @@ class PrivacyPreferences(private val context: Context) {
           vaultPin = prefs[Keys.VAULT_PIN] ?: "",
           vaultBiometricEnabled = prefs[Keys.VAULT_BIOMETRIC_ENABLED] ?: false,
           selectedContactSyncAccounts = prefs[Keys.SELECTED_CONTACT_SYNC_ACCOUNTS] ?: emptySet(),
+          geminiApiKey = prefs[Keys.GEMINI_API_KEY] ?: "",
         )
       val next = transform(current)
       prefs[Keys.AI_SCREENING_ENABLED] = next.aiScreeningEnabled
@@ -141,6 +145,7 @@ class PrivacyPreferences(private val context: Context) {
       prefs[Keys.VAULT_PIN] = next.vaultPin
       prefs[Keys.VAULT_BIOMETRIC_ENABLED] = next.vaultBiometricEnabled
       prefs[Keys.SELECTED_CONTACT_SYNC_ACCOUNTS] = next.selectedContactSyncAccounts
+      prefs[Keys.GEMINI_API_KEY] = next.geminiApiKey.trim()
     }
   }
 }

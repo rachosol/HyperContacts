@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.GppMaybe
 import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material3.AlertDialog
@@ -54,10 +55,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalFocusManager
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -463,14 +468,33 @@ fun AiDiagnosticTestDialog(
   onDismiss: () -> Unit,
   onRunEvaluation: (String, String?, StirShakenStatus) -> Unit,
   onSaveToHistory: () -> Unit = {},
+  onResetDiagnostic: () -> Unit = {},
 ) {
   var number by remember { mutableStateOf("+34 902 104 820") }
   var cnap by remember { mutableStateOf("Ofertas Fibra Telecom") }
   var selectedStir by remember { mutableStateOf(StirShakenStatus.NOT_VERIFIED) }
+  val scrollState = rememberScrollState()
+  val focusManager = LocalFocusManager.current
+  val coroutineScope = rememberCoroutineScope()
+
+  LaunchedEffect(diagnosticState) {
+    if (diagnosticState is AiDiagnosticUiState.Success || diagnosticState is AiDiagnosticUiState.Error) {
+      scrollState.animateScrollTo(scrollState.maxValue)
+    }
+  }
 
   AlertDialog(
-    onDismissRequest = onDismiss,
-    properties = DialogProperties(usePlatformDefaultWidth = false),
+    onDismissRequest = {
+      if (diagnosticState !is AiDiagnosticUiState.Loading) {
+        onDismiss()
+      }
+    },
+    properties =
+      DialogProperties(
+        dismissOnBackPress = diagnosticState !is AiDiagnosticUiState.Loading,
+        dismissOnClickOutside = false,
+        usePlatformDefaultWidth = false,
+      ),
     modifier =
       Modifier.fillMaxWidth()
         .padding(horizontal = 20.dp)
@@ -484,7 +508,7 @@ fun AiDiagnosticTestDialog(
         modifier =
           Modifier.fillMaxWidth()
             .heightIn(max = 500.dp)
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(scrollState),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
         Text(
@@ -754,6 +778,25 @@ fun AiDiagnosticTestDialog(
                 Text(stringResource(R.string.sim_save_to_history_btn))
               }
             }
+            OutlinedButton(
+              onClick = {
+                number = ""
+                cnap = ""
+                selectedStir = StirShakenStatus.NOT_VERIFIED
+                onResetDiagnostic()
+                coroutineScope.launch { scrollState.animateScrollTo(0) }
+              },
+              shape = RoundedCornerShape(12.dp),
+              modifier = Modifier.fillMaxWidth().testTag("sim_try_another_button"),
+            ) {
+              Icon(
+                imageVector = Icons.Filled.Refresh,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+              )
+              Spacer(Modifier.width(6.dp))
+              Text(stringResource(R.string.sim_try_another_btn))
+            }
           }
           is AiDiagnosticUiState.Error -> {
             Surface(
@@ -775,7 +818,10 @@ fun AiDiagnosticTestDialog(
     },
     confirmButton = {
       Button(
-        onClick = { onRunEvaluation(number.trim(), cnap.trim().ifBlank { null }, selectedStir) },
+        onClick = {
+          focusManager.clearFocus()
+          onRunEvaluation(number.trim(), cnap.trim().ifBlank { null }, selectedStir)
+        },
         enabled = number.isNotBlank() && diagnosticState !is AiDiagnosticUiState.Loading,
         modifier = Modifier.testTag("ai_test_run_button"),
       ) {
@@ -783,7 +829,12 @@ fun AiDiagnosticTestDialog(
       }
     },
     dismissButton = {
-      OutlinedButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+      OutlinedButton(
+        onClick = onDismiss,
+        modifier = Modifier.testTag("ai_test_close_button"),
+      ) {
+        Text(stringResource(R.string.action_close))
+      }
     },
   )
 }

@@ -91,6 +91,8 @@ fun FilteredHistoryScreen(
   onDeleteLog: (Long) -> Unit,
   onDeleteReputation: (String) -> Unit = {},
   onDeleteGroupLogs: (List<Long>) -> Unit = { ids -> ids.forEach(onDeleteLog) },
+  totalBlockedCount: Int? = null,
+  totalCautionCount: Int? = null,
 ) {
   var selectedGroupKey by remember { mutableStateOf<String?>(null) }
   var pendingDeleteGroup by remember { mutableStateOf<FilteredHistoryGroup?>(null) }
@@ -107,13 +109,17 @@ fun FilteredHistoryScreen(
     }
 
   val blockedCount =
-    remember(logs) {
-      logs.count { it.direction == CallDirection.BLOCKED || it.riskLevel == RiskLevel.HIGH }
-    }
+    totalBlockedCount
+      ?: remember(logs) {
+        logs.count { it.direction == CallDirection.BLOCKED || it.riskLevel == RiskLevel.HIGH }
+      }
   val cautionCount =
-    remember(logs) {
-      logs.count { it.direction == CallDirection.SCREENED_CAUTION || it.riskLevel == RiskLevel.CAUTION }
-    }
+    totalCautionCount
+      ?: remember(logs) {
+        logs.count {
+          it.direction == CallDirection.SCREENED_CAUTION || it.riskLevel == RiskLevel.CAUTION
+        }
+      }
 
   LazyColumn(
     modifier = Modifier.fillMaxSize().testTag("filtered_history_screen"),
@@ -149,6 +155,7 @@ fun FilteredHistoryScreen(
               style = MaterialTheme.typography.headlineSmall,
               color = HyperRed,
               fontWeight = FontWeight.Bold,
+              modifier = Modifier.testTag("filtered_stat_blocked_value"),
             )
             Text(
               text = stringResource(R.string.filtered_stat_blocked),
@@ -168,6 +175,7 @@ fun FilteredHistoryScreen(
               style = MaterialTheme.typography.headlineSmall,
               color = HyperAmber,
               fontWeight = FontWeight.Bold,
+              modifier = Modifier.testTag("filtered_stat_caution_value"),
             )
             Text(
               text = stringResource(R.string.filtered_stat_suspicious),

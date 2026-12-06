@@ -276,6 +276,22 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
     combine(callLogs, _historyTab) { logs, tab -> filterScreenedCallLogs(logs, tab) }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+  val totalBlockedCount: StateFlow<Int> =
+    callLogs
+      .map { logs ->
+        logs.count { it.direction == CallDirection.BLOCKED || it.riskLevel == RiskLevel.HIGH }
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
+  val totalCautionCount: StateFlow<Int> =
+    callLogs
+      .map { logs ->
+        logs.count {
+          it.direction == CallDirection.SCREENED_CAUTION || it.riskLevel == RiskLevel.CAUTION
+        }
+      }
+      .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+
   val groupedFilteredLogs: StateFlow<List<FilteredHistoryGroup>> =
     filteredScreeningLogs
       .map { groupFilteredHistoryLogs(it) }
@@ -472,19 +488,40 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
       _aiDiagnosticState.value = AiDiagnosticUiState.Loading
       try {
         val simulation =
-          repository.simulateIncomingCallEvaluation(
-            phoneNumber = clean,
-            stirShakenStatus = stirShakenStatus,
-            cnapDisplayName = cnapLabel?.takeIf { it.isNotBlank() },
-          )
-        _aiDiagnosticState.value = AiDiagnosticUiState.Success(simulation, savedToHistory = false)
+          kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            repository.simulateIncomingCallEvaluation(
+              phoneNumber = clean,
+              stirShakenStatus = stirShakenStatus,
+              cnapDisplayName = cnapLabel?.takeIf { it.isNotBlank() },
+            )
+          }
+        val persisted =
+          try {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+              repository.persistScreeningVerdict(
+                phoneNumber = simulation.phoneNumber,
+                stirShakenStatus = simulation.stirShakenStatus,
+                verdict = simulation.verdict,
+                timestamp = System.currentTimeMillis(),
+                forceScreenedDirection = true,
+              )
+            }
+            true
+          } catch (ce: CancellationException) {
+            throw ce
+          } catch (t: Throwable) {
+            Log.e(TAG, "Failed to auto-persist simulated screening verdict", t)
+            false
+          }
+        _aiDiagnosticState.value =
+          AiDiagnosticUiState.Success(simulation, savedToHistory = persisted)
       } catch (ce: CancellationException) {
         throw ce
-      } catch (e: Exception) {
-        Log.e(TAG, "Screening simulator evaluation failed", e)
+      } catch (t: Throwable) {
+        Log.e(TAG, "Screening simulator evaluation failed", t)
         _aiDiagnosticState.value =
           AiDiagnosticUiState.Error(
-            e.localizedMessage ?: app.getString(R.string.ai_error_generic)
+            t.localizedMessage ?: app.getString(R.string.ai_error_generic)
           )
       }
     }
@@ -494,15 +531,25 @@ class HyperContactsViewModel(application: Application) : AndroidViewModel(applic
     val current = _aiDiagnosticState.value as? AiDiagnosticUiState.Success ?: return
     if (current.savedToHistory) return
     viewModelScope.launch {
-      val sim = current.result
-      repository.persistScreeningVerdict(
-        phoneNumber = sim.phoneNumber,
-        stirShakenStatus = sim.stirShakenStatus,
-        verdict = sim.verdict,
-        timestamp = System.currentTimeMillis(),
-      )
-      _aiDiagnosticState.value = current.copy(savedToHistory = true)
-      _statusMessage.value = app.getString(R.string.msg_sim_saved_history)
+      try {
+        val sim = current.result
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+          repository.persistScreeningVerdict(
+            phoneNumber = sim.phoneNumber,
+            stirShakenStatus = sim.stirShakenStatus,
+            verdict = sim.verdict,
+            timestamp = System.currentTimeMillis(),
+            forceScreenedDirection = true,
+          )
+        }
+        _aiDiagnosticState.value = current.copy(savedToHistory = true)
+        _statusMessage.value = app.getString(R.string.msg_sim_saved_history)
+      } catch (ce: CancellationException) {
+        throw ce
+      } catch (t: Throwable) {
+        Log.e(TAG, "Manual save of simulated call failed", t)
+        _statusMessage.value = t.localizedMessage ?: app.getString(R.string.ai_error_generic)
+      }
     }
   }
 

@@ -623,4 +623,15 @@
         <item quantity="many">%1$d попыток</item>
         <item quantity="other">%1$d попыток</item>
     </plurals>
+
+    <!-- Автономный HyperShield и необязательный API-ключ Gemini -->
+    <string name="sim_try_another_btn">Проверить другой номер</string>
+    <string name="sim_detail_gemini_no_key_offline">API-ключ не указан — работает бесплатный автономный движок локальных правил</string>
+    <string name="privacy_gemini_api_key_title">API-ключ Gemini (необязательно)</string>
+    <string name="privacy_gemini_api_key_hint">Вставьте бесплатный ключ Google AI Studio</string>
+    <string name="privacy_gemini_api_key_note">Оставьте пустым, чтобы HyperShield работал 100% бесплатно и без интернета на базе локальных умных правил.</string>
+    <string name="privacy_gemini_api_key_status_offline">Бесплатный офлайн-режим • Локальные правила</string>
+    <string name="privacy_gemini_api_key_status_configured">Пользовательский ключ Gemini сохранён локально</string>
+    <string name="privacy_gemini_api_key_clear_btn">Очистить ключ</string>
+    <string name="cd_toggle_api_key_visibility">Показать или скрыть API-ключ</string>
 </resources>

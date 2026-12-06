@@ -160,4 +160,31 @@ class LocalizationRobolectricTest {
     val channel = nm.getNotificationChannel(HyperContactsApp.CHANNEL_ONGOING_CALL)
     assertEquals("Текущие вызовы", channel?.name?.toString())
   }
+
+  @Test
+  fun allTenLocalesProvideOfflineHyperShieldAndOptionalGeminiApiKeyStrings() {
+    val tags = listOf("en", "es", "pt", "fr", "de", "it", "zh-CN", "ja", "ko", "ru")
+    val base = ApplicationProvider.getApplicationContext<Context>()
+    val resIds =
+      listOf(
+        R.string.sim_try_another_btn,
+        R.string.sim_detail_gemini_no_key_offline,
+        R.string.privacy_gemini_api_key_title,
+        R.string.privacy_gemini_api_key_hint,
+        R.string.privacy_gemini_api_key_note,
+        R.string.privacy_gemini_api_key_status_offline,
+        R.string.privacy_gemini_api_key_status_configured,
+        R.string.privacy_gemini_api_key_clear_btn,
+        R.string.cd_toggle_api_key_visibility,
+      )
+    for (tag in tags) {
+      val cfg = Configuration(base.resources.configuration)
+      cfg.setLocales(LocaleList(Locale.forLanguageTag(tag)))
+      val locCtx = base.createConfigurationContext(cfg)
+      for (id in resIds) {
+        val text = locCtx.getString(id)
+        assertTrue("Expected non-blank string for $tag / $id", text.isNotBlank())
+      }
+    }
+  }
 }

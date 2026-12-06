@@ -597,4 +597,15 @@
         <item quantity="one">%1$d intento</item>
         <item quantity="other">%1$d intentos</item>
     </plurals>
+
+    <!-- HyperShield offline y API Key opcional de Gemini -->
+    <string name="sim_try_another_btn">Probar otro número</string>
+    <string name="sim_detail_gemini_no_key_offline">Sin API Key configurada — usando motor local inteligente gratuito (offline)</string>
+    <string name="privacy_gemini_api_key_title">API Key de Gemini (Opcional)</string>
+    <string name="privacy_gemini_api_key_hint">Pega tu clave gratuita de Google AI Studio</string>
+    <string name="privacy_gemini_api_key_note">Si se deja vacío, HyperShield funciona 100% gratis y sin internet con el motor de reglas local inteligente.</string>
+    <string name="privacy_gemini_api_key_status_offline">Modo offline gratuito • Reglas locales</string>
+    <string name="privacy_gemini_api_key_status_configured">Clave de Gemini guardada localmente</string>
+    <string name="privacy_gemini_api_key_clear_btn">Borrar clave</string>
+    <string name="cd_toggle_api_key_visibility">Mostrar u ocultar API Key</string>
 </resources>

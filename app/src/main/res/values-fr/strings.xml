@@ -578,4 +578,15 @@
         <item quantity="one">%1$d tentative</item>
         <item quantity="other">%1$d tentatives</item>
     </plurals>
+
+    <!-- HyperShield hors ligne et clé API Gemini facultative -->
+    <string name="sim_try_another_btn">Tester un autre numéro</string>
+    <string name="sim_detail_gemini_no_key_offline">Aucune clé API configurée — moteur de règles local gratuit (hors ligne)</string>
+    <string name="privacy_gemini_api_key_title">Clé API Gemini (Facultatif)</string>
+    <string name="privacy_gemini_api_key_hint">Collez votre clé gratuite Google AI Studio</string>
+    <string name="privacy_gemini_api_key_note">Laissez vide pour utiliser HyperShield 100 % gratuit et hors ligne avec le moteur de règles local intelligent.</string>
+    <string name="privacy_gemini_api_key_status_offline">Mode hors ligne gratuit • Règles locales</string>
+    <string name="privacy_gemini_api_key_status_configured">Clé Gemini enregistrée localement</string>
+    <string name="privacy_gemini_api_key_clear_btn">Effacer la clé</string>
+    <string name="cd_toggle_api_key_visibility">Afficher ou masquer la clé API</string>
 </resources>

@@ -565,4 +565,15 @@
     <plurals name="filtered_attempts_count">
         <item quantity="other">%1$d 次尝试</item>
     </plurals>
+
+    <!-- 离线 HyperShield 与可选 Gemini API 密钥 -->
+    <string name="sim_try_another_btn">测试其他号码</string>
+    <string name="sim_detail_gemini_no_key_offline">未配置 API 密钥 — 正在使用免费离线本地智能规则引擎</string>
+    <string name="privacy_gemini_api_key_title">Gemini API 密钥（可选）</string>
+    <string name="privacy_gemini_api_key_hint">粘贴您的免费 Google AI Studio 密钥</string>
+    <string name="privacy_gemini_api_key_note">留空即可使用本地智能规则引擎，100% 免费且无需联网运行 HyperShield。</string>
+    <string name="privacy_gemini_api_key_status_offline">免费离线模式 • 本地规则</string>
+    <string name="privacy_gemini_api_key_status_configured">自定义 Gemini 密钥已保存在本地</string>
+    <string name="privacy_gemini_api_key_clear_btn">清除密钥</string>
+    <string name="cd_toggle_api_key_visibility">显示或隐藏 API 密钥</string>
 </resources>

@@ -578,4 +578,15 @@
         <item quantity="one">%1$d Versuch</item>
         <item quantity="other">%1$d Versuche</item>
     </plurals>
+
+    <!-- Offline-HyperShield & optionaler Gemini API-Schlüssel -->
+    <string name="sim_try_another_btn">Andere Nummer testen</string>
+    <string name="sim_detail_gemini_no_key_offline">Kein API-Schlüssel konfiguriert — kostenlose lokale Offline-Regel-Engine aktiv</string>
+    <string name="privacy_gemini_api_key_title">Gemini API-Schlüssel (Optional)</string>
+    <string name="privacy_gemini_api_key_hint">Kostenlosen Google AI Studio-Schlüssel einfügen</string>
+    <string name="privacy_gemini_api_key_note">Leer lassen, um HyperShield 100 % kostenlos und offline mit der lokalen intelligenten Regel-Engine zu nutzen.</string>
+    <string name="privacy_gemini_api_key_status_offline">Kostenloser Offline-Modus • Lokale Regeln</string>
+    <string name="privacy_gemini_api_key_status_configured">Eigener Gemini-Schlüssel lokal gespeichert</string>
+    <string name="privacy_gemini_api_key_clear_btn">Schlüssel löschen</string>
+    <string name="cd_toggle_api_key_visibility">API-Schlüssel anzeigen oder verbergen</string>
 </resources>

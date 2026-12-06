@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import com.example.R
 import com.example.ai.GeminiCallRiskClassifier
 import com.example.ai.IncomingCallMetadata
+import com.example.ai.NoGeminiApiKeyException
 import com.example.data.local.CallDirection
 import com.example.data.local.CallLogDao
 import com.example.data.local.CallLogEntity
@@ -535,56 +536,58 @@ class HyperContactsRepository(
     stirShakenStatus: StirShakenStatus,
     verdict: ScreeningVerdict,
     timestamp: Long = System.currentTimeMillis(),
-  ): Long {
-    val entity =
-      when (verdict) {
-        is ScreeningVerdict.Block ->
-          CallLogEntity(
-            phoneNumber = phoneNumber,
-            contactName = verdict.cnapLabel,
-            direction = CallDirection.BLOCKED,
-            timestamp = timestamp,
-            cnapLabel = verdict.cnapLabel,
-            countryRegion = verdict.countryRegion.ifBlank { null },
-            classificationSource = verdict.source,
-            screeningReason = verdict.reason,
-            stirShakenStatus = stirShakenStatus,
-            riskLevel = RiskLevel.HIGH,
-            blockReason = verdict.reason,
-          )
-        is ScreeningVerdict.WarnMedium ->
-          CallLogEntity(
-            phoneNumber = phoneNumber,
-            contactName = verdict.cnapLabel,
-            direction = CallDirection.SCREENED_CAUTION,
-            timestamp = timestamp,
-            cnapLabel = verdict.cnapLabel,
-            countryRegion = verdict.countryRegion.ifBlank { null },
-            classificationSource = verdict.source,
-            screeningReason = verdict.reason,
-            stirShakenStatus = stirShakenStatus,
-            riskLevel = RiskLevel.CAUTION,
-          )
-        is ScreeningVerdict.Allow -> {
-          val logDirection =
-            if (verdict.matchedContact != null) CallDirection.INCOMING
-            else CallDirection.SCREENED_ALLOWED
-          CallLogEntity(
-            phoneNumber = phoneNumber,
-            contactName = verdict.matchedContact?.name ?: verdict.cnapLabel,
-            direction = logDirection,
-            timestamp = timestamp,
-            cnapLabel = verdict.cnapLabel,
-            countryRegion = verdict.countryRegion.ifBlank { null },
-            classificationSource = verdict.source,
-            screeningReason = verdict.reason,
-            stirShakenStatus = stirShakenStatus,
-            riskLevel = RiskLevel.SAFE,
-          )
+    forceScreenedDirection: Boolean = false,
+  ): Long =
+    withContext(Dispatchers.IO) {
+      val entity =
+        when (verdict) {
+          is ScreeningVerdict.Block ->
+            CallLogEntity(
+              phoneNumber = phoneNumber,
+              contactName = verdict.cnapLabel,
+              direction = CallDirection.BLOCKED,
+              timestamp = timestamp,
+              cnapLabel = verdict.cnapLabel,
+              countryRegion = verdict.countryRegion.ifBlank { null },
+              classificationSource = verdict.source,
+              screeningReason = verdict.reason,
+              stirShakenStatus = stirShakenStatus,
+              riskLevel = RiskLevel.HIGH,
+              blockReason = verdict.reason,
+            )
+          is ScreeningVerdict.WarnMedium ->
+            CallLogEntity(
+              phoneNumber = phoneNumber,
+              contactName = verdict.cnapLabel,
+              direction = CallDirection.SCREENED_CAUTION,
+              timestamp = timestamp,
+              cnapLabel = verdict.cnapLabel,
+              countryRegion = verdict.countryRegion.ifBlank { null },
+              classificationSource = verdict.source,
+              screeningReason = verdict.reason,
+              stirShakenStatus = stirShakenStatus,
+              riskLevel = RiskLevel.CAUTION,
+            )
+          is ScreeningVerdict.Allow -> {
+            val logDirection =
+              if (!forceScreenedDirection && verdict.matchedContact != null) CallDirection.INCOMING
+              else CallDirection.SCREENED_ALLOWED
+            CallLogEntity(
+              phoneNumber = phoneNumber,
+              contactName = verdict.matchedContact?.name ?: verdict.cnapLabel,
+              direction = logDirection,
+              timestamp = timestamp,
+              cnapLabel = verdict.cnapLabel,
+              countryRegion = verdict.countryRegion.ifBlank { null },
+              classificationSource = verdict.source,
+              screeningReason = verdict.reason,
+              stirShakenStatus = stirShakenStatus,
+              riskLevel = RiskLevel.SAFE,
+            )
+          }
         }
-      }
-    return callLogDao.insertLog(entity)
-  }
+      callLogDao.insertLog(entity)
+    }
 
   suspend fun deleteCallLog(id: Long) = callLogDao.deleteLogById(id)
 
@@ -705,14 +708,16 @@ class HyperContactsRepository(
     cnapDisplayName: String? = null,
     currentHourOfDay: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
   ): ScreeningSimulationResult =
-    evaluateIncomingCallDetailed(
-      phoneNumber = phoneNumber,
-      stirShakenStatus = stirShakenStatus,
-      cnapDisplayName = cnapDisplayName,
-      currentHourOfDay = currentHourOfDay,
-      incrementRuleHits = false,
-      useDiagnosticAi = true,
-    )
+    withContext(Dispatchers.IO) {
+      evaluateIncomingCallDetailed(
+        phoneNumber = phoneNumber,
+        stirShakenStatus = stirShakenStatus,
+        cnapDisplayName = cnapDisplayName,
+        currentHourOfDay = currentHourOfDay,
+        incrementRuleHits = false,
+        useDiagnosticAi = true,
+      )
+    }
 
   suspend fun evaluateIncomingCallDetailed(
     phoneNumber: String,
@@ -1126,7 +1131,14 @@ class HyperContactsRepository(
 
     if (settings.aiScreeningEnabled && aiClassifier != null) {
       if (useDiagnosticAi) {
-        val diagnosticResult = aiClassifier.evaluateForDiagnostics(metadata)
+        val diagnosticResult =
+          try {
+            aiClassifier.evaluateForDiagnostics(metadata, settings.geminiApiKey)
+          } catch (ce: kotlinx.coroutines.CancellationException) {
+            throw ce
+          } catch (t: Throwable) {
+            Result.failure(if (t is Exception) t else RuntimeException(t.message ?: t.javaClass.simpleName, t))
+          }
         val aiResult = diagnosticResult.getOrNull()
         if (aiResult != null) {
           val verdict =
@@ -1149,20 +1161,37 @@ class HyperContactsRepository(
           )
           return finish(verdict, geminiSummary = summary)
         } else {
-          val errDetail =
-            diagnosticResult.exceptionOrNull()?.localizedMessage
-              ?: context.getString(R.string.ai_error_generic)
-          steps.add(
-            ScreeningTraceStep(
-              stageKey = "GEMINI_AI",
-              title = context.getString(R.string.sim_stage_gemini),
-              detail = context.getString(R.string.sim_detail_gemini_fallback, errDetail),
-              outcome = ScreeningStepOutcome.ERROR,
+          val err = diagnosticResult.exceptionOrNull()
+          if (err is NoGeminiApiKeyException) {
+            steps.add(
+              ScreeningTraceStep(
+                stageKey = "GEMINI_AI",
+                title = context.getString(R.string.sim_stage_gemini),
+                detail = context.getString(R.string.sim_detail_gemini_no_key_offline),
+                outcome = ScreeningStepOutcome.SKIPPED,
+              )
             )
-          )
+          } else {
+            val errDetail = err?.localizedMessage ?: context.getString(R.string.ai_error_generic)
+            steps.add(
+              ScreeningTraceStep(
+                stageKey = "GEMINI_AI",
+                title = context.getString(R.string.sim_stage_gemini),
+                detail = context.getString(R.string.sim_detail_gemini_fallback, errDetail),
+                outcome = ScreeningStepOutcome.ERROR,
+              )
+            )
+          }
         }
       } else {
-        val aiResult = aiClassifier.classifyForCallScreening(metadata)
+        val aiResult =
+          try {
+            aiClassifier.classifyForCallScreening(metadata, settings.geminiApiKey)
+          } catch (ce: kotlinx.coroutines.CancellationException) {
+            throw ce
+          } catch (t: Throwable) {
+            null
+          }
         if (aiResult != null) {
           val verdict =
             mapClassificationToVerdict(
@@ -1254,7 +1283,7 @@ class HyperContactsRepository(
       aiClassifier
         ?: return Result.failure(IllegalStateException("Gemini classifier is not initialized."))
 
-    return classifier.evaluateForDiagnostics(metadata).map { aiResult ->
+    return classifier.evaluateForDiagnostics(metadata, settings.geminiApiKey).map { aiResult ->
       mapClassificationToVerdict(
         riskLevel = aiResult.riskLevel,
         reason = aiResult.reason,
@@ -1330,17 +1359,47 @@ class HyperContactsRepository(
     metadata: IncomingCallMetadata,
     settings: PrivacySettings,
   ): ScreeningVerdict {
-    val normalized = normalizePhone(metadata.phoneNumber)
+    val compactPhone = metadata.phoneNumber.trim().replace(" ", "")
+    val normalized = normalizePhone(compactPhone)
+    val nationalDigits = stripCommonCountryCode(normalized)
     val cnapLower = metadata.cnapDisplayName.orEmpty().lowercase()
     val suspiciousCnap =
-      listOf("spam", "telemarket", "oferta", "promo", "survey", "encuesta", "ventas", "scam")
+      listOf(
+          "spam",
+          "telemarket",
+          "oferta",
+          "promo",
+          "survey",
+          "encuesta",
+          "ventas",
+          "scam",
+          "fibra",
+          "telecom",
+          "comercial",
+          "seguro",
+          "prestamo",
+          "préstamo",
+          "cobro",
+          "marketing",
+        )
         .any { cnapLower.contains(it) }
     val highRiskTollPrefixes = listOf("803", "806", "807", "905")
-    val suspiciousCommercialPrefixes = listOf("900", "901", "902", "800", "+34900", "+34902")
+    val suspiciousCommercialPrefixes = listOf("900", "901", "902", "800")
+
+    val matchesHighRiskPrefix =
+      highRiskTollPrefixes.any { prefix ->
+        normalized.startsWith(prefix) || (nationalDigits != null && nationalDigits.startsWith(prefix))
+      }
+    val matchesCommercialPrefix =
+      suspiciousCommercialPrefixes.any { prefix ->
+        compactPhone.startsWith(prefix) ||
+          normalized.startsWith(prefix) ||
+          (nationalDigits != null && nationalDigits.startsWith(prefix))
+      }
+    val unknownIntl = isUnknownInternationalNumber(compactPhone)
 
     return when {
-      highRiskTollPrefixes.any { normalized.startsWith(it) } ||
-        metadata.recentCallCount24h >= 5 ->
+      matchesHighRiskPrefix || metadata.recentCallCount24h >= 5 ->
         mapClassificationToVerdict(
           riskLevel = RiskLevel.HIGH,
           reason = context.getString(R.string.verdict_spam_pattern),
@@ -1349,7 +1408,7 @@ class HyperContactsRepository(
           cnapDisplayName = metadata.cnapDisplayName,
           settings = settings,
         )
-      settings.blockInternationalUnknown && isUnknownInternationalNumber(metadata.phoneNumber) ->
+      settings.blockInternationalUnknown && unknownIntl ->
         ScreeningVerdict.Block(
           reason = context.getString(R.string.verdict_intl_unknown),
           riskLevel = RiskLevel.HIGH,
@@ -1357,14 +1416,15 @@ class HyperContactsRepository(
           countryRegion = metadata.countryRegion,
           cnapLabel = metadata.cnapDisplayName,
         )
-      suspiciousCnap ||
-        suspiciousCommercialPrefixes.any {
-          metadata.phoneNumber.startsWith(it) || normalized.startsWith(it)
-        } ||
+      unknownIntl ||
+        suspiciousCnap ||
+        matchesCommercialPrefix ||
         (metadata.stirShakenStatus == StirShakenStatus.NOT_VERIFIED && settings.warnMediumRisk) ->
         mapClassificationToVerdict(
           riskLevel = RiskLevel.CAUTION,
-          reason = context.getString(R.string.verdict_medium_suspicious),
+          reason =
+            if (unknownIntl) context.getString(R.string.verdict_intl_unknown)
+            else context.getString(R.string.verdict_medium_suspicious),
           source = "LOCAL_HEURISTIC",
           countryRegion = metadata.countryRegion,
           cnapDisplayName = metadata.cnapDisplayName,

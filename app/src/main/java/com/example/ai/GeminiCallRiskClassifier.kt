@@ -3,21 +3,21 @@ package com.example.ai
 import android.content.Context
 import android.util.Log
 import com.example.R
-import java.util.Locale
 import com.example.data.local.RiskLevel
 import com.example.data.local.StirShakenStatus
-import com.google.firebase.Firebase
-import com.google.firebase.FirebaseApp
-import com.google.firebase.ai.GenerativeModel
-import com.google.firebase.ai.ai
-import com.google.firebase.ai.type.Schema
-import com.google.firebase.ai.type.ThinkingLevel
-import com.google.firebase.ai.type.content
-import com.google.firebase.ai.type.generationConfig
-import com.google.firebase.ai.type.thinkingConfig
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.StandardCharsets
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import org.json.JSONArray
 import org.json.JSONObject
 
 data class IncomingCallMetadata(
@@ -36,114 +36,168 @@ data class AiRiskClassification(
   val fromAi: Boolean,
 )
 
+class NoGeminiApiKeyException : Exception("No Gemini API key configured")
+
 class GeminiCallRiskClassifier(private val context: Context) {
 
-  private val riskSchema by lazy {
-    Schema.obj(
-      properties =
-        mapOf(
-          "riskLevel" to
-            Schema.enumeration(
-              values = listOf("LOW", "MEDIUM", "HIGH"),
-              description = "Spam risk level: LOW, MEDIUM, or HIGH",
-            ),
-          "category" to
-            Schema.string(
-              description = "Short category label such as Spam, Telemarketing, Delivery, Unknown, or Legitimate"
-            ),
-          "reason" to
-            Schema.string(
-              description = "Brief 1-sentence reason in the device language"
-            ),
-        )
-    )
-  }
-
-  private fun buildConfig(level: ThinkingLevel) = generationConfig {
-    responseMimeType = "application/json"
-    responseSchema = riskSchema
-    maxOutputTokens = 1024
-    thinkingConfig = thinkingConfig { thinkingLevel = level }
-  }
-
-  // Ultra-fast model for strict 1.5-second CallScreeningService SLA
-  private val fastModel: GenerativeModel by lazy {
-    Firebase.ai.generativeModel(
-      modelName = "gemini-3.5-flash-lite",
-      generationConfig = buildConfig(ThinkingLevel.MINIMAL),
-      systemInstruction =
-        content {
-          text(
-            "You are a mobile call-screening risk classifier. Evaluate ONLY the call metadata and return JSON with riskLevel (LOW, MEDIUM, HIGH), category, and a short 1-sentence reason in the language matching the prompt locale."
-          )
-        },
-    )
-  }
-
   /**
-   * Evaluates unknown caller metadata with Gemini within [SCREENING_AI_TIMEOUT_MS] (1500 ms).
-   * Returns null on timeout or unavailable App Check/Firebase so CallScreeningService never misses
-   * Telecom's strict screening deadline.
+   * Evaluates unknown caller metadata with Gemini within [SCREENING_AI_TIMEOUT_MS] (1500 ms) when
+   * the user has configured an optional Google AI Studio API key.
+   *
+   * When [customApiKey] is blank, returns `null` immediately with zero network traffic so
+   * HyperShield runs 100% free and offline via the local rule/heuristic engine.
    */
-  suspend fun classifyForCallScreening(metadata: IncomingCallMetadata): AiRiskClassification? {
-    if (FirebaseApp.getApps(context).isEmpty()) {
-      return null
-    }
-    return try {
-      withTimeout(SCREENING_AI_TIMEOUT_MS) {
-        val responseText = collectStreamedJson(fastModel, buildPrompt(metadata))
-        parseJsonResult(responseText, fromAi = true)
+  suspend fun classifyForCallScreening(
+    metadata: IncomingCallMetadata,
+    customApiKey: String = "",
+  ): AiRiskClassification? =
+    withContext(Dispatchers.IO) {
+      val trimmedKey = customApiKey.trim()
+      if (trimmedKey.isEmpty()) {
+        return@withContext null
       }
-    } catch (e: TimeoutCancellationException) {
-      Log.w(TAG, "Gemini screening timed out at ${SCREENING_AI_TIMEOUT_MS}ms", e)
-      null
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      Log.e(TAG, "Gemini call screening classification failed", e)
-      null
-    }
-  }
-
-  /**
-   * Evaluates metadata for the interactive Privacy tester UI, preserving real exceptions
-   * (e.g., TimeoutCancellationException, App Check, or network errors) so errors surface transparently.
-   */
-  suspend fun evaluateForDiagnostics(metadata: IncomingCallMetadata): Result<AiRiskClassification> {
-    return try {
-      val result =
+      try {
         withTimeout(SCREENING_AI_TIMEOUT_MS) {
-          val responseText = collectStreamedJson(fastModel, buildPrompt(metadata))
+          val responseText = callGeminiRestApi(apiKey = trimmedKey, prompt = buildPrompt(metadata))
           parseJsonResult(responseText, fromAi = true)
         }
-      Result.success(result)
-    } catch (e: TimeoutCancellationException) {
-      Log.e(TAG, "Gemini diagnostic evaluation timed out after ${SCREENING_AI_TIMEOUT_MS}ms", e)
-      Result.failure(e)
-    } catch (e: CancellationException) {
-      throw e
-    } catch (e: Exception) {
-      Log.e(TAG, "Gemini diagnostic evaluation failed", e)
-      Result.failure(e)
-    }
-  }
-
-  private suspend fun collectStreamedJson(model: GenerativeModel, prompt: String): String {
-    val buffer = StringBuilder()
-    model.generateContentStream(prompt).collect { chunk ->
-      val delta = chunk.text
-      if (!delta.isNullOrEmpty()) {
-        buffer.append(delta)
+      } catch (e: TimeoutCancellationException) {
+        Log.w(TAG, "Gemini screening timed out at ${SCREENING_AI_TIMEOUT_MS}ms")
+        null
+      } catch (e: CancellationException) {
+        throw e
+      } catch (t: Throwable) {
+        Log.w(TAG, "Gemini call screening classification failed: ${t.javaClass.simpleName}")
+        null
       }
     }
-    return buffer.toString().trim()
+
+  /**
+   * Evaluates metadata for the interactive Privacy Simulator UI on Dispatchers.IO with a strict
+   * 1.5s timeout, catching all network/API/runtime failures so the caller always falls back cleanly
+   * to the local heuristic engine without ever throwing or closing the modal.
+   */
+  suspend fun evaluateForDiagnostics(
+    metadata: IncomingCallMetadata,
+    customApiKey: String = "",
+  ): Result<AiRiskClassification> =
+    withContext(Dispatchers.IO) {
+      val trimmedKey = customApiKey.trim()
+      if (trimmedKey.isEmpty()) {
+        return@withContext Result.failure(NoGeminiApiKeyException())
+      }
+      try {
+        val result =
+          withTimeout(SCREENING_AI_TIMEOUT_MS) {
+            val responseText =
+              callGeminiRestApi(apiKey = trimmedKey, prompt = buildPrompt(metadata))
+            parseJsonResult(responseText, fromAi = true)
+          }
+        Result.success(result)
+      } catch (e: TimeoutCancellationException) {
+        Log.w(TAG, "Gemini diagnostic evaluation timed out after ${SCREENING_AI_TIMEOUT_MS}ms")
+        Result.failure(e)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (t: Throwable) {
+        Log.w(TAG, "Gemini diagnostic evaluation failed: ${t.javaClass.simpleName}")
+        Result.failure(
+          if (t is Exception) t else RuntimeException(t.message ?: t.javaClass.simpleName, t)
+        )
+      }
+    }
+
+  internal fun callGeminiRestApi(apiKey: String, prompt: String): String {
+    val connection = (URL(GEMINI_REST_ENDPOINT).openConnection() as HttpURLConnection)
+    return try {
+      connection.requestMethod = "POST"
+      connection.connectTimeout = SCREENING_AI_TIMEOUT_MS.toInt()
+      connection.readTimeout = SCREENING_AI_TIMEOUT_MS.toInt()
+      connection.doOutput = true
+      connection.setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+      connection.setRequestProperty("x-goog-api-key", apiKey)
+
+      val payload = buildRestRequestBody(prompt)
+      OutputStreamWriter(connection.outputStream, StandardCharsets.UTF_8).use { writer ->
+        writer.write(payload)
+        writer.flush()
+      }
+
+      val statusCode = connection.responseCode
+      val stream = if (statusCode in 200..299) connection.inputStream else connection.errorStream
+      val rawBody =
+        if (stream != null) {
+          BufferedReader(InputStreamReader(stream, StandardCharsets.UTF_8)).use { it.readText() }
+        } else {
+          ""
+        }
+
+      if (statusCode !in 200..299) {
+        val errorMsg =
+          runCatching { JSONObject(rawBody).optJSONObject("error")?.optString("message") }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() } ?: "HTTP $statusCode"
+        throw IllegalStateException("Gemini API error ($statusCode): $errorMsg")
+      }
+
+      extractTextFromRestResponse(rawBody)
+    } finally {
+      connection.disconnect()
+    }
   }
 
-  private fun parseJsonResult(jsonString: String, fromAi: Boolean): AiRiskClassification {
-    require(jsonString.isNotBlank()) { "Model returned an empty response." }
-    val obj = JSONObject(jsonString)
+  private fun buildRestRequestBody(prompt: String): String {
+    val systemPart =
+      JSONObject()
+        .put(
+          "text",
+          "You are a mobile call-screening risk classifier. Evaluate ONLY the call metadata and return valid JSON with keys riskLevel (LOW, MEDIUM, or HIGH), category (short label), and reason (brief 1-sentence reason in the language matching the prompt locale).",
+        )
+    val systemInstruction = JSONObject().put("parts", JSONArray().put(systemPart))
+    val userContent =
+      JSONObject()
+        .put("role", "user")
+        .put("parts", JSONArray().put(JSONObject().put("text", prompt)))
+    val generationConfig =
+      JSONObject()
+        .put("responseMimeType", "application/json")
+        .put("maxOutputTokens", 256)
+        .put("temperature", 0.1)
+
+    return JSONObject()
+      .put("systemInstruction", systemInstruction)
+      .put("contents", JSONArray().put(userContent))
+      .put("generationConfig", generationConfig)
+      .toString()
+  }
+
+  internal fun extractTextFromRestResponse(rawBody: String): String {
+    val root = JSONObject(rawBody)
+    val candidates = root.optJSONArray("candidates")
+    val firstCandidate = candidates?.optJSONObject(0)
+    val parts = firstCandidate?.optJSONObject("content")?.optJSONArray("parts")
+    val sb = StringBuilder()
+    if (parts != null) {
+      for (i in 0 until parts.length()) {
+        val partText = parts.optJSONObject(i)?.optString("text").orEmpty()
+        if (partText.isNotEmpty()) sb.append(partText)
+      }
+    }
+    return sb.toString().trim()
+  }
+
+  internal fun parseJsonResult(jsonString: String, fromAi: Boolean): AiRiskClassification {
+    val cleaned =
+      jsonString
+        .trim()
+        .removePrefix("```json")
+        .removePrefix("```")
+        .removeSuffix("```")
+        .trim()
+    require(cleaned.isNotBlank()) { "Model returned an empty response." }
+    val obj = JSONObject(cleaned)
     val level =
-      when (obj.optString("riskLevel", "MEDIUM").uppercase()) {
+      when (obj.optString("riskLevel", "MEDIUM").uppercase(Locale.ROOT)) {
         "HIGH" -> RiskLevel.HIGH
         "LOW" -> RiskLevel.SAFE
         else -> RiskLevel.CAUTION
@@ -184,6 +238,8 @@ class GeminiCallRiskClassifier(private val context: Context) {
   companion object {
     private const val TAG = "GeminiCallRisk"
     const val SCREENING_AI_TIMEOUT_MS = 1_500L
+    private const val GEMINI_REST_ENDPOINT =
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent"
 
     private val dialPrefixToIso: List<Pair<String, String>> =
       listOf(

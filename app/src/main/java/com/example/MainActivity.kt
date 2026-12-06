@@ -191,6 +191,8 @@ fun HyperContactsRoot(
   val filteredLogs by viewModel.filteredLogs.collectAsStateWithLifecycle()
   val logFilter by viewModel.logFilter.collectAsStateWithLifecycle()
   val filteredScreeningLogs by viewModel.filteredScreeningLogs.collectAsStateWithLifecycle()
+  val totalBlockedCount by viewModel.totalBlockedCount.collectAsStateWithLifecycle()
+  val totalCautionCount by viewModel.totalCautionCount.collectAsStateWithLifecycle()
   val historyTab by viewModel.historyTab.collectAsStateWithLifecycle()
   val spamReputations by viewModel.spamReputations.collectAsStateWithLifecycle()
   val recordings by viewModel.recordings.collectAsStateWithLifecycle()
@@ -458,6 +460,8 @@ fun HyperContactsRoot(
                 onDeleteLog = viewModel::deleteCallLog,
                 onDeleteReputation = viewModel::deleteReputation,
                 onDeleteGroupLogs = viewModel::deleteCallLogs,
+                totalBlockedCount = totalBlockedCount,
+                totalCautionCount = totalCautionCount,
               )
             }
 

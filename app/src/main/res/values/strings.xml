@@ -606,4 +606,15 @@
         <item quantity="one">%1$d attempt</item>
         <item quantity="other">%1$d attempts</item>
     </plurals>
+
+    <!-- Offline HyperShield & Optional Gemini API Key -->
+    <string name="sim_try_another_btn">Try another number</string>
+    <string name="sim_detail_gemini_no_key_offline">No API Key configured — running 100% free offline rule engine</string>
+    <string name="privacy_gemini_api_key_title">Gemini API Key (Optional)</string>
+    <string name="privacy_gemini_api_key_hint">Paste your free Google AI Studio key</string>
+    <string name="privacy_gemini_api_key_note">Leave empty to run HyperShield 100% free and offline using the local intelligent rule engine.</string>
+    <string name="privacy_gemini_api_key_status_offline">Free offline mode • Local rules</string>
+    <string name="privacy_gemini_api_key_status_configured">Custom Gemini key saved locally</string>
+    <string name="privacy_gemini_api_key_clear_btn">Clear key</string>
+    <string name="cd_toggle_api_key_visibility">Show or hide API key</string>
 </resources>

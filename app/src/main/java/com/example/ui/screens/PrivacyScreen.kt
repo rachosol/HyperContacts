@@ -44,6 +44,7 @@ import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -54,6 +55,8 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
@@ -72,10 +75,12 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -91,6 +96,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -186,9 +193,14 @@ fun PrivacyScreen(
 
   var showAddRuleDialog by remember { mutableStateOf(false) }
   var showPinDialog by remember { mutableStateOf(false) }
-  var showAiTestDialog by remember { mutableStateOf(false) }
+  var showAiTestDialog by rememberSaveable { mutableStateOf(false) }
   var showDisableConsentWarning by remember { mutableStateOf(false) }
   var pendingDeleteRule by remember { mutableStateOf<SmartBlockRuleEntity?>(null) }
+  var draftGeminiApiKey by remember { mutableStateOf(privacySettings.geminiApiKey) }
+  var showGeminiKeyPlain by remember { mutableStateOf(false) }
+  LaunchedEffect(privacySettings.geminiApiKey) {
+    draftGeminiApiKey = privacySettings.geminiApiKey
+  }
 
   val biometricAvailable =
     remember(context) {
@@ -419,6 +431,23 @@ fun PrivacyScreen(
           checked = privacySettings.warnMediumRisk,
           onCheckedChange = { enabled ->
             onUpdatePrivacy { it.copy(warnMediumRisk = enabled) }
+          },
+        )
+        Spacer(Modifier.height(12.dp))
+        GeminiApiKeySettingsPanel(
+          savedApiKey = privacySettings.geminiApiKey,
+          draftApiKey = draftGeminiApiKey,
+          showPlain = showGeminiKeyPlain,
+          onDraftChange = { draftGeminiApiKey = it },
+          onTogglePlain = { showGeminiKeyPlain = !showGeminiKeyPlain },
+          onSave = {
+            val cleaned = draftGeminiApiKey.trim()
+            draftGeminiApiKey = cleaned
+            onUpdatePrivacy { it.copy(geminiApiKey = cleaned) }
+          },
+          onClear = {
+            draftGeminiApiKey = ""
+            onUpdatePrivacy { it.copy(geminiApiKey = "") }
           },
         )
         Spacer(Modifier.height(12.dp))
@@ -807,6 +836,7 @@ fun PrivacyScreen(
       onDismiss = { showAiTestDialog = false },
       onRunEvaluation = onTestAiScreening,
       onSaveToHistory = onSaveSimulatedCall,
+      onResetDiagnostic = onClearAiDiagnostic,
     )
   }
 
@@ -1205,6 +1235,122 @@ private fun AccessibilityRecordingPermissionCard(
           )
           Spacer(Modifier.width(6.dp))
           Text(stringResource(R.string.accessibility_open_app_info_btn))
+        }
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GeminiApiKeySettingsPanel(
+  savedApiKey: String,
+  draftApiKey: String,
+  showPlain: Boolean,
+  onDraftChange: (String) -> Unit,
+  onTogglePlain: () -> Unit,
+  onSave: () -> Unit,
+  onClear: () -> Unit,
+) {
+  val hasSavedKey = savedApiKey.isNotBlank()
+  val isDirty = draftApiKey.trim() != savedApiKey.trim()
+  val statusColor = if (hasSavedKey) HyperBlue else HyperEmerald
+  val statusText =
+    if (hasSavedKey) stringResource(R.string.privacy_gemini_api_key_status_configured)
+    else stringResource(R.string.privacy_gemini_api_key_status_offline)
+
+  Surface(
+    shape = RoundedCornerShape(16.dp),
+    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+    border = BorderStroke(1.dp, statusColor.copy(alpha = 0.35f)),
+    modifier = Modifier.fillMaxWidth().testTag("gemini_api_key_section"),
+  ) {
+    Column(
+      modifier = Modifier.fillMaxWidth().padding(12.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Filled.Key,
+          contentDescription = null,
+          tint = statusColor,
+          modifier = Modifier.size(18.dp),
+        )
+        Text(
+          text = stringResource(R.string.privacy_gemini_api_key_title),
+          style = MaterialTheme.typography.titleSmall,
+          fontWeight = FontWeight.SemiBold,
+        )
+      }
+
+      Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = statusColor.copy(alpha = 0.14f),
+        modifier = Modifier.testTag("gemini_api_key_status_badge"),
+      ) {
+        Text(
+          text = statusText,
+          style = MaterialTheme.typography.labelSmall,
+          color = statusColor,
+          fontWeight = FontWeight.SemiBold,
+          modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        )
+      }
+
+      OutlinedTextField(
+        value = draftApiKey,
+        onValueChange = onDraftChange,
+        label = { Text(stringResource(R.string.privacy_gemini_api_key_hint)) },
+        singleLine = true,
+        visualTransformation =
+          if (showPlain) VisualTransformation.None else PasswordVisualTransformation(),
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = JetBrainsMono),
+        trailingIcon = {
+          IconButton(
+            onClick = onTogglePlain,
+            modifier = Modifier.testTag("gemini_api_key_toggle_visibility"),
+          ) {
+            Icon(
+              imageVector = if (showPlain) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+              contentDescription = stringResource(R.string.cd_toggle_api_key_visibility),
+            )
+          }
+        },
+        modifier = Modifier.fillMaxWidth().testTag("gemini_api_key_input"),
+      )
+
+      Text(
+        text = stringResource(R.string.privacy_gemini_api_key_note),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.testTag("gemini_api_key_offline_note"),
+      )
+
+      FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        Button(
+          onClick = onSave,
+          enabled = isDirty,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.testTag("gemini_api_key_save_button"),
+        ) {
+          Text(stringResource(R.string.action_save))
+        }
+        if (hasSavedKey || draftApiKey.isNotBlank()) {
+          OutlinedButton(
+            onClick = onClear,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.testTag("gemini_api_key_clear_button"),
+          ) {
+            Text(stringResource(R.string.privacy_gemini_api_key_clear_btn))
+          }
         }
       }
     }

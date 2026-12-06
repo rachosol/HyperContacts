@@ -565,4 +565,15 @@
     <plurals name="filtered_attempts_count">
         <item quantity="other">%1$d 回</item>
     </plurals>
+
+    <!-- オフライン HyperShield と任意の Gemini API キー -->
+    <string name="sim_try_another_btn">別の番号を試す</string>
+    <string name="sim_detail_gemini_no_key_offline">APIキー未設定 — 完全無料のオフラインローカルルールエンジンを使用中</string>
+    <string name="privacy_gemini_api_key_title">Gemini APIキー（任意）</string>
+    <string name="privacy_gemini_api_key_hint">無料の Google AI Studio キーを貼り付け</string>
+    <string name="privacy_gemini_api_key_note">空欄のままにすると、ローカルのインテリジェントルールエンジンで HyperShield を完全無料・オフラインで利用できます。</string>
+    <string name="privacy_gemini_api_key_status_offline">無料オフラインモード • ローカルルール</string>
+    <string name="privacy_gemini_api_key_status_configured">カスタム Gemini キーをローカル保存済み</string>
+    <string name="privacy_gemini_api_key_clear_btn">キーを削除</string>
+    <string name="cd_toggle_api_key_visibility">APIキーの表示/非表示を切り替え</string>
 </resources>
